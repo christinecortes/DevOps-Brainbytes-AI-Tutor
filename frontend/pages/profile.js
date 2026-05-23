@@ -49,11 +49,17 @@ export default function ProfilePage() {
         setEmail(user.email || '');
         setPS(user.preferredSubjects || []);
 
+        const avatar = user.avatarEmoji      || '🦊';
+        const mins   = user.dailyMinutesGoal ?? 30;
+        const goals  = user.studyGoals       || '';
+        setAvatar(avatar);
+        setMins(mins);
+        setStudyGoals(goals);
+
         const prefs = loadPrefs();
-        setAvatar(prefs.avatarEmoji);
         setGrade(prefs.gradeLevel);
-        setMins(prefs.dailyMinutesGoal);
-        setStudyGoals(prefs.studyGoals || '');
+
+        savePrefs({ avatarEmoji: avatar, gradeLevel: prefs.gradeLevel, dailyMinutesGoal: mins, studyGoals: goals });
       } catch (err) {
         setErrorMsg('Could not load your profile. Please refresh.');
       } finally {
@@ -73,16 +79,10 @@ export default function ProfilePage() {
     setSaving(true);
     setErrorMsg('');
     try {
-      // Save backend-side fields
-      await userApi.updateProfile({ name, preferredSubjects });
+      
+      await userApi.updateProfile({ name, preferredSubjects, avatarEmoji, dailyMinutesGoal, studyGoals });
 
-      // Save browser-only prefs
-      savePrefs({
-        avatarEmoji,
-        gradeLevel,
-        dailyMinutesGoal,
-        studyGoals
-      });
+      savePrefs({ avatarEmoji, gradeLevel, dailyMinutesGoal, studyGoals });
 
       // Update the cached user (for navbar greeting, etc.)
       const { token, user } = loadAuth();

@@ -53,7 +53,10 @@ const updateProfile = async (
 
     const {
       name,
-      preferredSubjects
+      preferredSubjects,
+      avatarEmoji,
+      dailyMinutesGoal,
+      studyGoals
     } = req.body;
 
     const user =
@@ -78,6 +81,18 @@ const updateProfile = async (
     if (preferredSubjects) {
       user.preferredSubjects =
         preferredSubjects;
+    }
+
+    if (avatarEmoji !== undefined) {
+      user.avatarEmoji = avatarEmoji;
+    }
+
+    if (dailyMinutesGoal !== undefined) {
+      user.dailyMinutesGoal = dailyMinutesGoal;
+    }
+
+    if (studyGoals !== undefined) {
+      user.studyGoals = studyGoals;
     }
 
     await user.save();

@@ -36,6 +36,26 @@ const userSchema = new mongoose.Schema(
       }
     ],
 
+    avatarEmoji: {
+      type: String,
+      default: '🦊',
+      trim: true
+    },
+
+    dailyMinutesGoal: {
+      type: Number,
+      default: 30,
+      min: 1,
+      max: 1440
+    },
+
+    studyGoals: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 240
+    },
+
     role: {
       type: String,
       enum: ['user', 'admin'],

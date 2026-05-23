@@ -60,8 +60,10 @@ const register = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        preferredSubjects:
-          user.preferredSubjects
+        preferredSubjects: user.preferredSubjects,
+        avatarEmoji: user.avatarEmoji,
+        dailyMinutesGoal: user.dailyMinutesGoal,
+        studyGoals: user.studyGoals
       }
     });
 
@@ -127,8 +129,10 @@ const login = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        preferredSubjects:
-          user.preferredSubjects
+        preferredSubjects: user.preferredSubjects,
+        avatarEmoji: user.avatarEmoji,
+        dailyMinutesGoal: user.dailyMinutesGoal,
+        studyGoals: user.studyGoals
       }
     });
 

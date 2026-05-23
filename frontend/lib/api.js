@@ -107,7 +107,18 @@ export const authApi = {
     // BEFORE saving the new token, so cached lists / prefs are gone.
     clearUserData();
     const { data } = await api.post('/api/auth/login', { email, password });
-    if (data.success) saveAuth(data.token, data.user);
+    if (data.success) {
+      saveAuth(data.token, data.user);
+      // Sync backend-persisted prefs to localStorage so dashboard and navbar
+      // reflect the correct values immediately without requiring a profile visit.
+      const u = data.user || {};
+      savePrefs({
+        ...DEFAULT_PREFS,
+        avatarEmoji:      u.avatarEmoji      ?? DEFAULT_PREFS.avatarEmoji,
+        dailyMinutesGoal: u.dailyMinutesGoal ?? DEFAULT_PREFS.dailyMinutesGoal,
+        studyGoals:       u.studyGoals       ?? DEFAULT_PREFS.studyGoals,
+      });
+    }
     return data;
   },
   async register(name, email, password, preferredSubjects = []) {
