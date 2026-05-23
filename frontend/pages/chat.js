@@ -43,8 +43,9 @@ export default function ChatPage() {
   const [editingTitle, setEditingTitle] = useState('');
   const editInputRef = useRef(null);
 
-  const msgEndRef = useRef(null);
-  const inputRef  = useRef(null);
+  const msgEndRef        = useRef(null);
+  const inputRef         = useRef(null);
+  const initialScrollRef = useRef(true);
 
   // ---------- Load sessions from backend ----------
   const refreshSessions = useCallback(async () => {
@@ -90,6 +91,13 @@ export default function ChatPage() {
       .finally(() => setLoadingMsgs(false));
   }, [activeId]);
 
+  // Focus the chat input
+  useEffect(() => {
+    if (ready && !loadingMsgs && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [ready, loadingMsgs]);
+
   // Auto-focus the title input when editing starts
   useEffect(() => {
     if (editingId && editInputRef.current) {
@@ -98,9 +106,17 @@ export default function ChatPage() {
     }
   }, [editingId]);
 
-  // ---------- Auto-scroll on new messages ----------
   useEffect(() => {
-    if (msgEndRef.current) msgEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    initialScrollRef.current = true;
+  }, [activeId]);
+
+  useEffect(() => {
+    if (messages.length === 0) return;
+    const instant = initialScrollRef.current;
+    initialScrollRef.current = false;
+    requestAnimationFrame(() => {
+      msgEndRef.current?.scrollIntoView({ behavior: instant ? 'auto' : 'smooth' });
+    });
   }, [messages, isTyping]);
 
   // ---------- Send a message ----------
