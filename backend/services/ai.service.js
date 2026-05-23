@@ -29,7 +29,27 @@ const knowledgeBase = {
     'what is an equation':
       'An equation is a math statement saying two expressions are equal, joined by an "=" sign. Example: 2x + 3 = 11. Solving an equation means finding the value of the unknown.',
     'what is a percentage':
-      'A percentage is a number expressed as a fraction of 100. The "%" symbol means "per hundred." Example: 25% means 25 out of 100, or 1/4.'
+      'A percentage is a number expressed as a fraction of 100. The "%" symbol means "per hundred." Example: 25% means 25 out of 100, or 1/4.',
+    'what is statistics':
+      'Statistics is the branch of math that deals with collecting, organizing, and interpreting data. It helps us find patterns and draw conclusions from numbers.',
+    'what is probability':
+      'Probability measures how likely an event is to happen. It ranges from 0 (impossible) to 1 (certain). Example: the probability of flipping heads on a fair coin is 1/2, or 50%.',
+    'what is a quadratic equation':
+      'A quadratic equation is a polynomial equation of the form ax² + bx + c = 0, where a, b, and c are constants and a ≠ 0. It can have two solutions, one solution, or no real solutions.',
+    'what is the mean':
+      'The mean is the average of a set of numbers. You find it by adding all the values and dividing by how many there are. Example: the mean of 2, 4, 6 is (2+4+6)/3 = 4.',
+    'what is the median':
+      'The median is the middle value when a set of numbers is arranged in order. If there is an even count, the median is the average of the two middle values.',
+    'what is the mode':
+      'The mode is the value that appears most often in a data set. A data set can have one mode, more than one mode, or no mode at all.',
+    'what is a square root':
+      'The square root of a number is a value that, when multiplied by itself, gives the original number. Example: the square root of 9 is 3, because 3 × 3 = 9. Written as √9 = 3.',
+    'what is an exponent':
+      'An exponent tells you how many times to multiply a number by itself. Example: 2³ means 2 × 2 × 2 = 8. The number being multiplied is the base; the small raised number is the exponent.',
+    'what is a ratio':
+      'A ratio compares two quantities. Example: a ratio of 3:1 means for every 3 of the first thing, there is 1 of the second. Ratios are used in maps, recipes, and scales.',
+    'what is a negative number':
+      'A negative number is any number less than zero, written with a minus sign (−). On a number line, negative numbers are to the left of zero. They represent things like temperature below zero or debt.'
   },
 
   // ---- SCIENCE ----
@@ -47,40 +67,74 @@ const knowledgeBase = {
     'what is evaporation':
       'Evaporation is when liquid water turns into water vapor (gas) without boiling. It happens when water molecules gain enough heat energy to escape into the air. You can see it when puddles dry up or wet clothes hung outside become dry.',
     'what is the water cycle':
-      'The water cycle is the continuous movement of water on Earth: evaporation (water rises as vapor) → condensation (vapor forms clouds) → precipitation (rain or snow falls) → collection (water gathers in rivers, lakes, oceans) → and the cycle repeats.',
+      'The water cycle is the continuous movement of water on Earth: evaporation (water rises as vapor), condensation (vapor forms clouds), precipitation (rain or snow falls), collection (water gathers in rivers, lakes, oceans), and the cycle repeats.',
     'what is a cell':
       'A cell is the basic building block of all living things. Animal cells and plant cells share some parts (nucleus, mitochondria) but plants also have cell walls and chloroplasts. The human body contains trillions of cells.',
     'what is energy':
-      'Energy is the ability to do work or cause change. It comes in many forms — kinetic (motion), potential (stored), thermal (heat), light, electrical, chemical — and can be transformed from one form to another but never created or destroyed (law of conservation of energy).'
+      'Energy is the ability to do work or cause change. It comes in many forms — kinetic (motion), potential (stored), thermal (heat), light, electrical, chemical — and can be transformed from one form to another but never created or destroyed (law of conservation of energy).',
+    'what is force':
+      'Force is a push or pull on an object. It can change an object\'s speed, direction, or shape. Newton\'s second law says force equals mass times acceleration (F = ma). Force is measured in Newtons.',
+    'what is speed':
+      'Speed is the distance an object travels per unit of time. Formula: speed = distance ÷ time. Example: traveling 60 km in 1 hour is a speed of 60 km/h.',
+    'what is velocity':
+      'Velocity is speed with a specific direction. Example: "60 km/h heading north" is a velocity. Two cars going the same speed but in opposite directions have different velocities.',
+    'what are newtons laws':
+      'Newton\'s three laws of motion: First law — an object at rest stays at rest unless acted on by a force. Second law — force equals mass times acceleration (F = ma). Third law — for every action, there is an equal and opposite reaction.',
+    'what is the periodic table':
+      'The periodic table organizes all known chemical elements by their atomic number (number of protons). Elements are arranged in rows (periods) and columns (groups). Elements in the same group share similar chemical properties.',
+    'what is a chemical reaction':
+      'A chemical reaction is a process where substances (reactants) are transformed into new substances (products). Signs of a reaction include color change, gas production, temperature change, or light. Example: burning wood is a chemical reaction.',
+    'what is the solar system':
+      'The solar system consists of the Sun and everything that orbits it: 8 planets, dwarf planets, moons, asteroids, and comets. The planets in order from the Sun are: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune.',
+    'what is respiration':
+      'Cellular respiration is how living cells convert glucose and oxygen into energy (ATP), releasing carbon dioxide and water. The simplified equation: C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + energy.',
+    'what is climate change':
+      'Climate change refers to long-term shifts in global temperatures and weather patterns. While some is natural, since the 1800s human activities — especially burning fossil fuels — have been the main driver, trapping heat in the atmosphere.'
   },
 
   // ---- HISTORY (Philippine focus) ----
   History: {
     'who is jose rizal':
-      'Dr. José Rizal (1861–1896) is the national hero of the Philippines. He was a polymath — doctor, novelist, linguist, and reformer — whose novels "Noli Me Tángere" and "El Filibusterismo" exposed Spanish colonial abuses and inspired the Philippine Revolution. He was executed by firing squad at Bagumbayan (now Rizal Park) on December 30, 1896.',
+      'Dr. Jose Rizal (1861-1896) is the national hero of the Philippines. He was a doctor, novelist, and reformer whose novels "Noli Me Tangere" and "El Filibusterismo" exposed Spanish colonial abuses and inspired the Philippine Revolution. He was executed at Bagumbayan (now Rizal Park) on December 30, 1896.',
     'who is andres bonifacio':
-      'Andrés Bonifacio (1863–1897) is known as the "Father of the Philippine Revolution" and founder of the Katipunan, the secret revolutionary society that launched the armed revolt against Spain in 1896. Bonifacio Day is celebrated every November 30.',
+      'Andres Bonifacio (1863-1897) is known as the Father of the Philippine Revolution and founder of the Katipunan, the secret society that launched the armed revolt against Spain in 1896. Bonifacio Day is celebrated every November 30.',
     'who is emilio aguinaldo':
-      'Emilio Aguinaldo (1869–1964) was the first President of the Philippines. He proclaimed Philippine independence from Spain on June 12, 1898 in Kawit, Cavite.',
+      'Emilio Aguinaldo (1869-1964) was the first President of the Philippines. He proclaimed Philippine independence from Spain on June 12, 1898 in Kawit, Cavite.',
     'who is lapu-lapu':
       'Lapu-Lapu was the chieftain of Mactan who, on April 27, 1521, defeated Ferdinand Magellan in the Battle of Mactan. He is regarded as the first Filipino to resist foreign invasion.',
     'when did the philippines gain independence':
-      'The Philippines declared independence from Spain on June 12, 1898 in Kawit, Cavite, when General Emilio Aguinaldo unfurled the Philippine flag and "Lupang Hinirang" was played for the first time.',
+      'The Philippines declared independence from Spain on June 12, 1898 in Kawit, Cavite, when General Emilio Aguinaldo unfurled the Philippine flag and Lupang Hinirang was played for the first time.',
     'when is philippine independence day':
       'Philippine Independence Day is June 12. It marks the 1898 declaration of independence from Spanish rule.',
     'what is the edsa revolution':
-      'The EDSA People Power Revolution (February 22–25, 1986) was a peaceful four-day mass demonstration along Epifanio de los Santos Avenue (EDSA) that ended the 20-year rule of Ferdinand Marcos and restored democracy under Corazon Aquino. It became a worldwide model of nonviolent revolution.',
+      'The EDSA People Power Revolution (February 22-25, 1986) was a peaceful four-day demonstration along Epifanio de los Santos Avenue that ended the 20-year rule of Ferdinand Marcos and restored democracy under Corazon Aquino. It became a worldwide model of nonviolent revolution.',
     'what is the katipunan':
-      'The Katipunan (full name: Kataastaasang, Kagalanggalangang Katipunan ng mga Anak ng Bayan) was a secret revolutionary society founded by Andrés Bonifacio in 1892 to overthrow Spanish colonial rule.',
+      'The Katipunan was a secret revolutionary society founded by Andres Bonifacio in 1892 to overthrow Spanish colonial rule. Its full name: Kataastaasang, Kagalanggalangang Katipunan ng mga Anak ng Bayan.',
     'what is martial law':
-      'Martial Law in the Philippines was declared by President Ferdinand Marcos on September 21, 1972 (Proclamation 1081). It lasted formally until 1981 and is remembered for press suppression, political detentions, and widespread human rights abuses.',
+      'Martial Law in the Philippines was declared by President Ferdinand Marcos on September 21, 1972. It lasted formally until 1981 and is remembered for press suppression, political detentions, and widespread human rights abuses.',
     'what is the capital of the philippines':
       'The capital of the Philippines is Manila, located on the island of Luzon. The broader urban region is Metro Manila (the National Capital Region).',
     'what is world war 2':
-      'World War II (1939–1945) was a global conflict that involved most of the world\'s nations divided into the Allies and the Axis. The Philippines was occupied by Japan from 1942 to 1945; key events include the Bataan Death March (1942) and the Battle of Leyte Gulf (1944).'
+      'World War II (1939-1945) was a global conflict between the Allies and the Axis powers. The Philippines was occupied by Japan from 1942 to 1945; key events include the Bataan Death March (1942) and the Battle of Leyte Gulf (1944).',
+    'who is apolinario mabini':
+      'Apolinario Mabini (1864-1903) was a lawyer, philosopher, and statesman known as the "Brains of the Revolution." Despite being paralyzed, he served as the first Prime Minister of the Philippines and was President Aguinaldo\'s chief adviser.',
+    'what is the battle of mactan':
+      'The Battle of Mactan took place on April 27, 1521, when chieftain Lapu-Lapu and his warriors defeated Portuguese explorer Ferdinand Magellan and his forces on the island of Mactan in Cebu. Magellan was killed in the battle.',
+    'who is ferdinand marcos':
+      'Ferdinand Marcos (1917-1989) was the 10th President of the Philippines who served from 1965 to 1986. He declared Martial Law in 1972, ruling as a dictator until the EDSA People Power Revolution ousted him in 1986.',
+    'who is corazon aquino':
+      'Corazon "Cory" Aquino (1933-2009) was the 11th President of the Philippines and the first woman to hold the office. She rose to power after the EDSA Revolution of 1986 and is remembered as a symbol of democracy and peaceful resistance.',
+    'what is rizal day':
+      'Rizal Day is a national holiday in the Philippines celebrated every December 30. It commemorates the execution of national hero Jose Rizal in 1896 and honors his contributions to Philippine independence.',
+    'what is the philippine revolution':
+      'The Philippine Revolution (1896-1898) was the armed struggle of Filipinos against Spanish colonial rule. It was triggered by the discovery of the Katipunan and led by Andres Bonifacio, then later by Emilio Aguinaldo after the Tejeros Convention.',
+    'what is the philippines':
+      'The Philippines is an archipelago nation in Southeast Asia made up of over 7,600 islands. It has a population of over 110 million and its capital is Manila. It was colonized by Spain for more than 300 years and later by the United States, before gaining full independence on July 4, 1946.',
+    'where is the philippines':
+      'The Philippines is located in Southeast Asia, in the western Pacific Ocean. It lies to the south of Taiwan, east of Vietnam, and north of Indonesia. The country is divided into three main island groups: Luzon in the north, Visayas in the center, and Mindanao in the south.'
   },
 
-  // ---- GENERAL (definitions of broad subjects) ----
+  // ---- GENERAL ----
   General: {
     'what is math':
       'Math (Mathematics) is the study of numbers, shapes, patterns, and how they relate. Major branches include arithmetic, algebra, geometry, statistics, and calculus.',
@@ -88,10 +142,55 @@ const knowledgeBase = {
       'Science is the systematic study of the natural world through observation, experimentation, and testing hypotheses. Major branches: physics, chemistry, biology, and earth science.',
     'what is history':
       'History is the study of past human events using written records, artifacts, and oral traditions. It helps us understand how societies, cultures, and ideas have changed over time.',
-    'what are general subjects':
-      'General subjects are the foundational areas most students study: Math, Science, History, Language Arts, and the Arts. Together they build well-rounded learning.'
+    'what is the scientific method':
+      'The scientific method is a step-by-step process for investigating questions: observe, form a hypothesis, test it with an experiment, analyze results, and draw a conclusion. It is the foundation of all science.',
+    'what is a hypothesis':
+      'A hypothesis is an educated guess or testable prediction about the answer to a question. Example: "Plants grow taller with more sunlight." A good hypothesis can be tested and proven right or wrong.',
+    'what is critical thinking':
+      'Critical thinking is the ability to analyze information carefully, question assumptions, and form well-reasoned conclusions. It means not just accepting what you hear, but asking "why?" and evaluating evidence.'
   }
 };
+
+
+// CONVERSATIONAL: GREETINGS AND GOODBYES
+
+const GREETINGS = new Set([
+  'hi', 'hello', 'hey', 'hiya', 'sup', 'yo',
+  'hi there', 'hey there', 'hello there',
+  'good morning', 'good afternoon', 'good evening', 'good day',
+  'kamusta', 'kumusta', 'kamusta ka', 'kumusta ka'
+]);
+
+const GOODBYES = new Set([
+  'bye', 'goodbye', 'good bye', 'see you', 'see ya',
+  'later', 'take care', 'ingat', 'cya', 'ttyl',
+  'gotta go', 'got to go', 'have to go'
+]);
+
+function detectConversational(text) {
+  const clean = text.toLowerCase().trim().replace(/[!.,?]+$/g, '').trim();
+  if (GREETINGS.has(clean)) return 'greeting';
+  if (GOODBYES.has(clean)) return 'goodbye';
+  return null;
+}
+
+function getGreetingResponse() {
+  const opts = [
+    "Hello! I'm BrainBytes, your AI study buddy. Ask me anything about Math, Science, Philippine History, or general topics.",
+    "Hi there! What would you like to learn today? I can help with Math, Science, History, or general questions.",
+    "Hey! Good to see you. What are we studying today? Try asking me a question."
+  ];
+  return opts[Math.floor(Math.random() * opts.length)];
+}
+
+function getGoodbyeResponse() {
+  const opts = [
+    "Goodbye! Keep studying and stay curious.",
+    "See you next time! Good luck with your studies.",
+    "Take care! Come back whenever you need help."
+  ];
+  return opts[Math.floor(Math.random() * opts.length)];
+}
 
 
 // ALIAS / PHRASE NORMALIZATION
@@ -123,26 +222,60 @@ const PHRASE_REWRITES = [
 ];
 
 // Aliases that map ONE token to a knowledge-base topic
-// Used for "tell me about rizal" -> "who is jose rizal"
 const NAME_ALIASES = {
-  'rizal':           'who is jose rizal',
-  'jose rizal':      'who is jose rizal',
-  'bonifacio':       'who is andres bonifacio',
-  'andres bonifacio':'who is andres bonifacio',
-  'aguinaldo':       'who is emilio aguinaldo',
-  'lapu lapu':       'who is lapu-lapu',
-  'lapulapu':        'who is lapu-lapu',
-  'edsa':            'what is the edsa revolution',
-  'people power':    'what is the edsa revolution',
-  'katipunan':       'what is the katipunan',
-  'martial law':     'what is martial law',
+  // History
+  'rizal':              'who is jose rizal',
+  'jose rizal':         'who is jose rizal',
+  'bonifacio':          'who is andres bonifacio',
+  'andres bonifacio':   'who is andres bonifacio',
+  'aguinaldo':          'who is emilio aguinaldo',
+  'lapu lapu':          'who is lapu-lapu',
+  'lapulapu':           'who is lapu-lapu',
+  'edsa':               'what is the edsa revolution',
+  'people power':       'what is the edsa revolution',
+  'katipunan':          'what is the katipunan',
+  'martial law':        'what is martial law',
+  'mabini':             'who is apolinario mabini',
+  'apolinario mabini':  'who is apolinario mabini',
+  'marcos':             'who is ferdinand marcos',
+  'ferdinand marcos':   'who is ferdinand marcos',
+  'cory aquino':        'who is corazon aquino',
+  'corazon aquino':     'who is corazon aquino',
+  'aquino':             'who is corazon aquino',
+  'battle of mactan':   'what is the battle of mactan',
+  'rizal day':          'what is rizal day',
+  'philippine revolution': 'what is the philippine revolution',
+  'philippines':           'what is the philippines',
+
+  // Science
   'photosynthesis':  'what is photosynthesis',
   'gravity':         'what is gravity',
+  'dna':             'what is dna',
+  'water cycle':     'what is the water cycle',
+  'newtons laws':    'what are newtons laws',
+  "newton's laws":   'what are newtons laws',
+  'solar system':    'what is the solar system',
+  'periodic table':  'what is the periodic table',
+  'climate change':  'what is climate change',
+  'respiration':     'what is respiration',
+  'evaporation':     'what is evaporation',
+
+  // Math
   'pi':              'what is pi',
   'algebra':         'what is algebra',
   'geometry':        'what is geometry',
-  'dna':             'what is dna',
-  'water cycle':     'what is the water cycle',
+  'calculus':        'what is calculus',
+  'statistics':      'what is statistics',
+  'probability':     'what is probability',
+  'pythagorean theorem': 'what is the pythagorean theorem',
+  'mean':            'what is the mean',
+  'median':          'what is the median',
+  'mode':            'what is the mode',
+  'square root':     'what is a square root',
+
+  // General
+  'scientific method': 'what is the scientific method',
+  'hypothesis':        'what is a hypothesis',
 };
 
 
@@ -163,12 +296,11 @@ const rewritePhrases = (text) => {
   return out.trim();
 };
 
-// Try every alias key as a substring of the normalized question.
-// Longest alias first -- so "andres bonifacio" wins over "bonifacio".
 const aliasLookup = (normalized) => {
   const keys = Object.keys(NAME_ALIASES).sort((a, b) => b.length - a.length);
   for (const k of keys) {
-    if (normalized.includes(k)) return NAME_ALIASES[k];
+    const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp('\\b' + escaped + '\\b').test(normalized)) return NAME_ALIASES[k];
   }
   return null;
 };
@@ -202,12 +334,8 @@ function fuzzyMatchKB(normalized) {
   let bestScore = Infinity;
   for (const subject of Object.keys(knowledgeBase)) {
     for (const key of Object.keys(knowledgeBase[subject])) {
-      // Exact substring is best
       if (normalized === key) return { subject, key, score: 0 };
-      // Allow small edit distance (typos)
       const d = levenshtein(normalized, key);
-      // Only consider if the edit distance is small relative to length
-      // Threshold: up to 20% of the key length, minimum 2 edits.
       if (d <= Math.max(2, Math.floor(key.length * 0.2)) && d < bestScore) {
         bestScore = d;
         bestKey = key;
@@ -218,10 +346,7 @@ function fuzzyMatchKB(normalized) {
   return bestKey ? { subject: bestSubject, key: bestKey, score: bestScore } : null;
 }
 
-// Content-word match: pull the LAST meaningful word from the user's
-// query (skipping stop words and emotional words) and see if it
-// matches the keyword portion of a KB key. This lets a single noun
-// like "evaporation" map to "what is evaporation".
+// Content-word match
 const STOPWORDS = new Set([
   'what','is','the','a','an','do','does','how','why','tell','me','about',
   'who','was','were','can','you','define','explain','describe','i','am','im',
@@ -235,18 +360,13 @@ function contentWordMatch(normalized) {
   if (words.length === 0) return null;
   for (const subject of Object.keys(knowledgeBase)) {
     for (const key of Object.keys(knowledgeBase[subject])) {
-      // Treat the key as a set of content words
       const keyWords = key.split(/\s+/).filter(w => !STOPWORDS.has(w));
       if (keyWords.length === 0) continue;
-      // For each user word, find a key word that either equals it or
-      // is within a small edit distance (catches typos like
-      // "theorm" -> "theorem"). All user words must match.
       const allFound = words.every(uw => {
         return keyWords.some(kw => {
           if (kw === uw) return true;
           if (Math.abs(kw.length - uw.length) > 3) return false;
-          // Allow up to 2 edits for words ≥ 5 chars, 1 edit for shorter
-          const limit = uw.length >= 5 ? 2 : 1;
+          const limit = uw.length >= 5 ? 2 : uw.length >= 4 ? 1 : 0;
           return levenshtein(uw, kw) <= limit;
         });
       });
@@ -260,24 +380,20 @@ function contentWordMatch(normalized) {
 // MATH ENGINE
 
 function extractMathExpression(text) {
-  // Strip the question phrasing and keep only math-ish characters.
   const stripped = text
     .toLowerCase()
     .replace(/what is|whats|what's|calculate|compute|solve|equals|=/g, ' ')
-    .replace(/\bx\b/g, '*')   // "3 x 4" -> "3 * 4"
+    .replace(/\bx\b/g, '*')
     .replace(/[^0-9+\-*/().%^ ]/g, ' ')
     .trim();
 
-  // It must contain at least one operator between two numbers
   if (!/\d/.test(stripped)) return null;
   if (!/[+\-*/%^]/.test(stripped)) return null;
 
-  // Collapse spaces
   const compact = stripped.replace(/\s+/g, '');
   return compact || null;
 }
 
-// Tiny shunting-yard-ish parser
 function safeEvaluate(expression) {
   let i = 0;
   const s = expression;
@@ -289,12 +405,7 @@ function safeEvaluate(expression) {
   }
 
   function parsePrimary() {
-    if (s[i] === '(') {
-      i++;
-      const val = parseExpression();
-      if (s[i] === ')') i++;
-      return val;
-    }
+    if (s[i] === '(') { i++; const val = parseExpression(); if (s[i] === ')') i++; return val; }
     if (s[i] === '-') { i++; return -parsePrimary(); }
     if (s[i] === '+') { i++; return  parsePrimary(); }
     return parseNumber();
@@ -302,11 +413,7 @@ function safeEvaluate(expression) {
 
   function parseExponent() {
     let left = parsePrimary();
-    while (s[i] === '^') {
-      i++;
-      const right = parsePrimary();
-      left = Math.pow(left, right);
-    }
+    while (s[i] === '^') { i++; left = Math.pow(left, parsePrimary()); }
     return left;
   }
 
@@ -329,8 +436,7 @@ function safeEvaluate(expression) {
     let left = parseTerm();
     while (s[i] === '+' || s[i] === '-') {
       const op = s[i++];
-      const right = parseTerm();
-      left = op === '+' ? left + right : left - right;
+      left = op === '+' ? left + parseTerm() : left - parseTerm();
     }
     return left;
   }
@@ -343,20 +449,14 @@ function safeEvaluate(expression) {
 function tryMath(originalText) {
   const expr = extractMathExpression(originalText);
   if (!expr) return null;
-
-  // Refuse silly inputs like "12" alone
   if (!/[+\-*/%^]/.test(expr)) return null;
 
   try {
     const value = safeEvaluate(expr);
-    const pretty = Number.isInteger(value)
-      ? value
-      : Math.round(value * 10000) / 10000;
-    return `${expr.replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\+/g, ' + ').replace(/-/g, ' − ')} = ${pretty}`;
+    const pretty = Number.isInteger(value) ? value : Math.round(value * 10000) / 10000;
+    return `${expr.replace(/\*/g, ' x ').replace(/\//g, ' / ').replace(/\+/g, ' + ').replace(/-/g, ' - ')} = ${pretty}`;
   } catch (e) {
-    if (e.message === 'division by zero') {
-      return 'You can\'t divide by zero — it\'s mathematically undefined.';
-    }
+    if (e.message === 'division by zero') return 'You can\'t divide by zero — it\'s mathematically undefined.';
     return null;
   }
 }
@@ -365,7 +465,6 @@ function tryMath(originalText) {
 // UNIT CONVERSIONS
 
 const UNIT_FACTORS = {
-  // length (relative to meter)
   km:    { base: 'length', factor: 1000 },
   m:     { base: 'length', factor: 1 },
   cm:    { base: 'length', factor: 0.01 },
@@ -379,8 +478,6 @@ const UNIT_FACTORS = {
   in:    { base: 'length', factor: 0.0254 },
   inch:  { base: 'length', factor: 0.0254 },
   inches:{ base: 'length', factor: 0.0254 },
-
-  // mass (relative to gram)
   kg:    { base: 'mass', factor: 1000 },
   g:     { base: 'mass', factor: 1 },
   mg:    { base: 'mass', factor: 0.001 },
@@ -394,24 +491,18 @@ const UNIT_FACTORS = {
 
 function tryUnitConversion(text) {
   const lower = text.toLowerCase();
-  // patterns: "10 km to miles" / "10 km in miles" / "convert 10 km to miles"
   const match = lower.match(/(\d+(?:\.\d+)?)\s*([a-z]+)\s*(?:to|in|into)\s*([a-z]+)/);
   if (!match) return null;
 
   const value = parseFloat(match[1]);
-  const fromU = match[2];
-  const toU   = match[3];
-
-  const from = UNIT_FACTORS[fromU];
-  const to   = UNIT_FACTORS[toU];
+  const from  = UNIT_FACTORS[match[2]];
+  const to    = UNIT_FACTORS[match[3]];
   if (!from || !to || from.base !== to.base) return null;
 
   const result = (value * from.factor) / to.factor;
-  const pretty = Math.round(result * 10000) / 10000;
-  return `${value} ${fromU} = ${pretty} ${toU}`;
+  return `${value} ${match[2]} = ${Math.round(result * 10000) / 10000} ${match[3]}`;
 }
 
-// Temperature: ° handled separately because it isn't a linear factor
 function tryTemperature(text) {
   const lower = text.toLowerCase();
   const m = lower.match(/(-?\d+(?:\.\d+)?)\s*°?\s*([cf])\b.*?(?:to|in|into)\s*°?\s*([cf])/);
@@ -457,15 +548,13 @@ function handleFollowup(userText, previousMessages) {
   const lower = userText.toLowerCase().trim();
   const lastAI = getLastAIMessage(previousMessages);
 
-  // Pure thanks
   if (/^(thanks?|thank you|salamat|ty)\b/i.test(lower)) {
     return {
-      response: "You're welcome! 😊 Want to keep going? Ask me anything else.",
+      response: "You're welcome! Want to keep going? Ask me anything else.",
       category: lastAI ? lastAI.category : 'General'
     };
   }
 
-  // "ok" / "got it" -- acknowledge and invite next question
   if (/^(ok|okay|got it|i see|sige)\b/i.test(lower)) {
     return {
       response: 'Great! What would you like to explore next?',
@@ -473,7 +562,6 @@ function handleFollowup(userText, previousMessages) {
     };
   }
 
-  // No prior context → can't truly follow up
   if (!lastAI) {
     return {
       response: "I don't have any earlier context yet. Could you ask the full question?",
@@ -481,18 +569,13 @@ function handleFollowup(userText, previousMessages) {
     };
   }
 
-  // "more" / "another example"
   const subject = lastAI.category || 'General';
   if (/^another|more|one more|give me another/i.test(lower)) {
-    return {
-      response: getAnotherExample(subject),
-      category: subject
-    };
+    return { response: getAnotherExample(subject), category: subject };
   }
 
-  // "why" / "really"
   return {
-    response: `Building on what we just discussed (${subject}): the key idea is that everything in ${subject} connects through underlying patterns. Want me to dig into a specific part?`,
+    response: `Sure, let's dig deeper on that ${subject} topic. What specific part would you like me to clarify?`,
     category: subject
   };
 }
@@ -500,9 +583,9 @@ function handleFollowup(userText, previousMessages) {
 function getAnotherExample(subject) {
   const examples = {
     Math: 'Here\'s another: if a pizza is cut into 8 slices and you eat 3, you\'ve eaten 3/8 of the pizza. As a percentage, that\'s 37.5%.',
-    Science: 'Another example: when you breathe out on a cold day, your warm breath meets cold air and the water vapor condenses into tiny droplets — that\'s the same condensation step in the water cycle.',
-    History: 'Another example: Apolinario Mabini, the "Brains of the Revolution," was the first Prime Minister of the Philippines and Aguinaldo\'s top adviser despite being paralyzed.',
-    General: 'Here\'s a fresh angle: try connecting what you just learned to something in everyday life — that\'s the trick to making it stick.'
+    Science: 'Another example: when you breathe out on a cold day, your warm breath meets cold air and the water vapor condenses into tiny droplets — that\'s the condensation step in the water cycle.',
+    History: 'Another example: Apolinario Mabini was called the "Brains of the Revolution." Despite being paralyzed, he served as Aguinaldo\'s top adviser and the Philippines\' first Prime Minister.',
+    General: 'Here\'s a tip: try connecting what you just learned to something in everyday life — that\'s the trick to making it stick.'
   };
   return examples[subject] || examples.General;
 }
@@ -534,52 +617,61 @@ function getOpening(sentiment) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-// Catches sentiment cues the base sentiment.service misses, e.g.
-// "dont" without apostrophe, "stuck", "lost", etc. We OR this with
-// the base service's result so we never DOWNGRADE sentiment.
 function refineSentiment(text, baseSentiment) {
   const t = text.toLowerCase();
   if (baseSentiment === 'Frustrated') return baseSentiment;
-  if (/\b(stuck|lost|help|give up|cant|can\'t|hopeless|overwhelmed)\b/.test(t)) {
+  if (/\b(stuck|lost|help|give up|cant|can't|hopeless|overwhelmed|useless)\b/.test(t)) {
     return 'Frustrated';
   }
   if (baseSentiment === 'Confused') return baseSentiment;
-  if (/\b(dont (get|understand)|do not understand|confusing|tricky)\b/.test(t)) {
+  if (/\b(dont (get|understand)|do not understand|confusing|tricky|no idea|not sure)\b/.test(t)) {
     return 'Confused';
   }
   return baseSentiment;
 }
 
 
-// INTENT-AWARE FALLBACK
+// PURE EMOTION DETECTION
+
+function isPureEmotion(text) {
+  const stripped = text
+    .toLowerCase()
+    .replace(/\b(i('m| am| was| feel| felt| am so| am really| am very))\b/gi, '')
+    .replace(/\b(don't|dont|can't|cant|do not)\s+(get|understand|know|do this|figure( it out)?)\b/gi, '')
+    .replace(/\b(confused|stuck|lost|frustrated|tired|stressed|overwhelmed|bored|scared|worried|angry|hate|stupid|awful|difficult|struggling|hopeless|useless|clueless)\b/gi, '')
+    .replace(/\b(help|me|please|this|that|it|is|so|very|really|quite|totally|ugh|with|about|on|of|in|at|for|the|a|an|and|or|just|i)\b/gi, '')
+    .replace(/[?.!,]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return stripped.length < 2;
+}
+
+
+// FALLBACK
 
 function intentFallback(subject, questionType, originalText) {
-  // Pull a guessed topic out of the question. We strip BOTH
-  // question phrasing AND emotional wrappers so a question like
-  // "i dont understand evaporation" yields "evaporation".
   let topic = originalText
-    .replace(/^(i (am )?(so )?)?(i dont|i do not|i can\'t|i cant|i am|im|i\'m)\s+/i, '')
-    .replace(/\b(dont|do not|don\'t)\s+(get|understand|know)\b/gi, '')
+    .replace(/^(i (am )?(so )?)?(i dont|i do not|i can't|i cant|i am|im|i'm)\s+/i, '')
+    .replace(/\b(dont|do not|don't)\s+(get|understand|know)\b/gi, '')
     .replace(/\b(confused|stuck|lost|frustrated|tired|sleepy|help me)\b/gi, '')
-    .replace(/^(what is|whats|what\'s|who is|who\'s|define|tell me about|explain|how does|why is|why does|example of|examples of)\s*/i, '')
+    .replace(/^(what is|whats|what's|who is|who's|define|tell me about|explain|how does|why is|why does|example of|examples of)\s*/i, '')
     .replace(/[?.!]+$/g, '')
     .trim();
 
-  // If we stripped too much, fall back to a generic phrase
   if (!topic || topic.length < 2) topic = 'this topic';
 
-  const subjectName = subject === 'General' ? 'this area' : subject;
+  const subjectName = subject === 'General' ? 'one of the topics I cover' : subject;
 
   if (questionType === 'Definition') {
-    return `I don\'t have a stored definition for "${topic}" yet, but I can tell you it falls under ${subjectName}. Try asking it a different way, or ask about a related concept I might know.`;
+    return `I don't have a stored definition for "${topic}" yet. Try rephrasing it, or ask about a related concept in ${subjectName} — I might know more than you think.`;
   }
   if (questionType === 'Explanation') {
-    return `Great "how/why" question about "${topic}". Here\'s a method that works for almost any explanation:\n1. State the situation clearly.\n2. Identify the main principle from ${subjectName}.\n3. Apply that principle step by step.\n4. Check the result against intuition.\nWant me to try this on a specific sub-topic?`;
+    return `Good question about "${topic}". I don't have a specific answer for that yet. Try asking about a related concept — like what "${topic}" is, or how a specific part of it works.`;
   }
   if (questionType === 'Example') {
-    return `I don\'t have a canned example for "${topic}" yet — but examples in ${subjectName} usually take this shape: pick a familiar situation, apply the rule, and verify the outcome. Tell me a setting (school, sports, cooking) and I\'ll try to build one.`;
+    return `I don't have an example for "${topic}" stored yet. Try asking "what is ${topic}" or a more specific concept in ${subjectName}.`;
   }
-  return `That\'s an interesting question about "${topic}". I\'m still learning — try rephrasing, or ask about a specific concept you want broken down.`;
+  return `I don't have information about "${topic}" yet. I cover Math, Science, Philippine History, and general topics — try asking about something specific in those areas.`;
 }
 
 
@@ -594,7 +686,24 @@ const generateResponse = async (question, previousMessages = []) => {
     const sentiment     = refineSentiment(originalText, baseSentiment);
     const opening       = getOpening(sentiment);
 
-    // Conversation memory: handle follow-up turns first
+    // Conversational
+    const conv = detectConversational(originalText);
+    if (conv === 'greeting') {
+      return {
+        subject: 'General', questionType: 'General', sentiment,
+        response: getGreetingResponse(),
+        suggestions: suggestionService('General')
+      };
+    }
+    if (conv === 'goodbye') {
+      return {
+        subject: 'General', questionType: 'General', sentiment,
+        response: getGoodbyeResponse(),
+        suggestions: []
+      };
+    }
+
+    // Conversation memory: handle follow-up turns
     if (detectFollowup(originalText)) {
       const fu = handleFollowup(originalText, previousMessages);
       return {
@@ -606,15 +715,13 @@ const generateResponse = async (question, previousMessages = []) => {
       };
     }
 
-    // Math expression detection (highest priority)
+    // Math expression detection
     const mathAnswer = tryMath(originalText);
     if (mathAnswer) {
       return {
-        subject:      'Math',
-        questionType: 'Example',
-        sentiment,
-        response:     opening + mathAnswer,
-        suggestions:  suggestionService('Math')
+        subject: 'Math', questionType: 'Example', sentiment,
+        response: opening + mathAnswer,
+        suggestions: suggestionService('Math')
       };
     }
 
@@ -627,23 +734,21 @@ const generateResponse = async (question, previousMessages = []) => {
         suggestions: suggestionService('Science')
       };
     }
-    const conv = tryUnitConversion(originalText);
-    if (conv) {
+    const conv2 = tryUnitConversion(originalText);
+    if (conv2) {
       return {
         subject: 'Math', questionType: 'Example', sentiment,
-        response: opening + conv,
+        response: opening + conv2,
         suggestions: suggestionService('Math')
       };
     }
 
-    // Knowledge-base lookup with alias + fuzzy match
+    // Knowledge-base lookup
     let normalized = normalize(originalText);
     normalized = rewritePhrases(normalized);
 
-    // First try the alias map
     const aliasedKey = aliasLookup(normalized);
     if (aliasedKey) {
-      // find which subject owns that key
       for (const subj of Object.keys(knowledgeBase)) {
         if (knowledgeBase[subj][aliasedKey]) {
           return {
@@ -657,7 +762,6 @@ const generateResponse = async (question, previousMessages = []) => {
       }
     }
 
-    // Then try exact + fuzzy KB match
     const fuzzy = fuzzyMatchKB(normalized);
     if (fuzzy) {
       return {
@@ -669,7 +773,6 @@ const generateResponse = async (question, previousMessages = []) => {
       };
     }
 
-    // Content-word match (e.g. single noun "evaporation" -> "what is evaporation")
     const cw = contentWordMatch(normalized);
     if (cw) {
       return {
@@ -681,7 +784,20 @@ const generateResponse = async (question, previousMessages = []) => {
       };
     }
 
-    // Intent-aware fallback
+    if (isPureEmotion(originalText)) {
+      const invite = (sentiment === 'Confused' || sentiment === 'Frustrated')
+        ? "What topic or question can I help you with?"
+        : "What would you like to learn? Ask me anything about Math, Science, Philippine History, or general topics.";
+      return {
+        subject: 'General',
+        questionType: 'General',
+        sentiment,
+        response: opening + invite,
+        suggestions: suggestionService('General')
+      };
+    }
+
+    // Fallback
     const subject      = detectSubject(originalText);
     const questionType = detectQuestionType(originalText);
     return {

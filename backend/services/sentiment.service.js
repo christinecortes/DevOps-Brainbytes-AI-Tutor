@@ -1,48 +1,51 @@
 // ANALYZE USER SENTIMENT
-const analyzeSentiment = (
-  message
-) => {
-
-  const lowerMessage =
-    message.toLowerCase();
-
+const analyzeSentiment = (message) => {
+  const t = message.toLowerCase();
 
   // FRUSTRATED
   if (
-    lowerMessage.includes('angry') ||
-    lowerMessage.includes('frustrated') ||
-    lowerMessage.includes('annoying') ||
-    lowerMessage.includes('hate')
-  ) {
-    return 'Frustrated';
-  }
-
+    t.includes('angry') ||
+    t.includes('frustrated') ||
+    t.includes('annoying') ||
+    t.includes('hate') ||
+    t.includes('stupid') ||
+    t.includes('terrible') ||
+    t.includes('awful') ||
+    t.includes('ugh') ||
+    t.includes('useless') ||
+    t.includes('give up')
+  ) return 'Frustrated';
 
   // CONFUSED
   if (
-    lowerMessage.includes('confused') ||
-    lowerMessage.includes(
-      "don't understand"
-    ) ||
-    lowerMessage.includes('hard') ||
-    lowerMessage.includes('difficult')
-  ) {
-    return 'Confused';
-  }
-
+    t.includes('confused') ||
+    t.includes("don't understand") ||
+    t.includes("dont understand") ||
+    t.includes("don't get") ||
+    t.includes("dont get") ||
+    t.includes('no idea') ||
+    t.includes("don't know") ||
+    t.includes("dont know") ||
+    t.includes('hard') ||
+    t.includes('difficult') ||
+    t.includes('not sure')
+  ) return 'Confused';
 
   // POSITIVE
   if (
-    lowerMessage.includes('thanks') ||
-    lowerMessage.includes('great') ||
-    lowerMessage.includes('helpful')
-  ) {
-    return 'Positive';
-  }
-
+    t.includes('thanks') ||
+    t.includes('thank you') ||
+    t.includes('great') ||
+    t.includes('helpful') ||
+    t.includes('awesome') ||
+    t.includes('nice') ||
+    t.includes('cool') ||
+    t.includes('love it') ||
+    t.includes('perfect') ||
+    t.includes('amazing')
+  ) return 'Positive';
 
   return 'Neutral';
 };
-
 
 module.exports = analyzeSentiment;
