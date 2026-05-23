@@ -69,7 +69,7 @@ function SignedOutHome() {
   return (
     <div>
       <section style={styles.hero}>
-        <h1 className="hero-title-big">Welcome to BrainBytes 🧠</h1>
+        <h1 className="hero-title-big">Welcome to BrainBytes 🛸</h1>
         <p style={styles.heroLead}>
           Your friendly AI study buddy for Math, Science, and Philippine
           History. No judgment, no pressure — just ask.

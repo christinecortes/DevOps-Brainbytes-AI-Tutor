@@ -48,7 +48,7 @@ export default function Navbar() {
   return (
     <nav style={styles.nav}>
       <div style={styles.inner}>
-        <Link href="/"><a style={styles.brand}>🧠 BrainBytes</a></Link>
+        <Link href="/"><a style={styles.brand}>🛸 BrainBytes</a></Link>
 
         {/* Desktop links (hidden on mobile via .nav-desktop-links CSS class) */}
         <div style={styles.links} className="nav-desktop-links">
