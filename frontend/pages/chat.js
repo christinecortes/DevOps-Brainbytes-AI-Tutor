@@ -154,11 +154,13 @@ export default function ChatPage() {
     setActiveId(null);
     setMessages([]);
     setInput('');
+    if (typeof window !== 'undefined' && window.innerWidth < 768) setSidebarOpen(false);
   }
 
   function switchSession(id) {
-    if (editingId) return; // don't switch while editing a title
+    if (editingId) return;
     setActiveId(id);
+    if (typeof window !== 'undefined' && window.innerWidth < 768) setSidebarOpen(false);
   }
 
   // ---------- Inline title editing ----------
@@ -196,13 +198,20 @@ export default function ChatPage() {
   if (!ready) return <p style={{ color: '#6b7280' }}>Loading...</p>;
 
   return (
-    <div style={styles.wrap}>
+    <div style={styles.wrap} className="chat-wrap">
 
       {/* ============ Sidebar ============ */}
-      <aside style={{ ...styles.sidebar, display: sidebarOpen ? 'flex' : 'none' }}>
+      <aside className="chat-sidebar" style={{ ...styles.sidebar, display: sidebarOpen ? 'flex' : 'none' }}>
         <div style={styles.sidebarHead}>
           <span style={{ fontWeight: 600, fontSize: 15 }}>Chats</span>
-          <button className="btn btn-sm" onClick={startNew}>+ New</button>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <button className="btn btn-sm" onClick={startNew}>+ New</button>
+            <button
+              className="btn btn-ghost btn-sm sidebar-close-btn"
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Close sidebar"
+            >✕</button>
+          </div>
         </div>
         <div style={styles.sessionList}>
           {sessions.length === 0 && (
@@ -356,7 +365,8 @@ const styles = {
     borderRadius: 16,
     border: '1px solid #e5e7eb',
     boxShadow: '0 2px 8px rgba(17,24,39,0.08)',
-    overflow: 'hidden'
+    overflow: 'hidden',
+    position: 'relative'
   },
   sidebar: {
     width: 240,

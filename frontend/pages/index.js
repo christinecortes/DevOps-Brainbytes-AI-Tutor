@@ -69,14 +69,14 @@ function SignedOutHome() {
   return (
     <div>
       <section style={styles.hero}>
-        <h1 style={styles.heroTitleBig}>Welcome to BrainBytes 🧠</h1>
+        <h1 className="hero-title-big">Welcome to BrainBytes 🧠</h1>
         <p style={styles.heroLead}>
           Your friendly AI study buddy for Math, Science, and Philippine
           History. No judgment, no pressure — just ask.
         </p>
-        <div style={styles.heroActions}>
+        <div className="hero-actions-wrap">
           <Link href="/register"><a className="btn">Get started — it's free</a></Link>
-          <Link href="/login"><a className="btn btn-secondary" style={{ marginLeft: 10 }}>I already have an account</a></Link>
+          <Link href="/login"><a className="btn btn-secondary">I already have an account</a></Link>
         </div>
       </section>
 
@@ -125,7 +125,6 @@ const styles = {
     padding: '24px 20px 20px 20px',
     marginBottom: 20
   },
-  heroTitleBig: { fontSize: 38, fontWeight: 600, margin: '0 0 10px 0' },
   heroTitle: { fontSize: 28, fontWeight: 600, margin: '8px 0 4px 0' },
   heroSub: { color: '#6b7280', fontSize: 15, margin: 0 },
   heroLead: {
@@ -135,7 +134,6 @@ const styles = {
     margin: '0 auto 22px auto',
     lineHeight: 1.6
   },
-  heroActions: { display: 'flex', justifyContent: 'center', flexWrap: 'wrap' },
 
   actionCard: {
     display: 'block',
