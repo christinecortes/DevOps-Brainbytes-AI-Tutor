@@ -1,0 +1,13 @@
+{
+  "name": "brainbytes-e2e",
+  "version": "1.0.0",
+  "description": "End-to-end tests for BrainBytes using Puppeteer",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0",
+    "node-fetch": "^2.7.0",
+    "puppeteer": "^22.0.0"
+  }
+}
