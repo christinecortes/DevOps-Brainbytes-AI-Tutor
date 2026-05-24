@@ -6,7 +6,6 @@ const cors = require('cors');
 const authRoutes = require('./routes/auth.route.js');
 const chatRoutes = require('./routes/chat.route.js');
 const userRoutes = require('./routes/user.route.js');
-const learningMaterialRoutes = require('./routes/learningMaterial.route.js');
 const dashboardRoutes = require('./routes/dashboard.route.js');
 
 const rateLimiter = require('./middleware/rateLimiter.middleware.js');
@@ -46,7 +45,6 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/users', userRoutes);
-app.use('/api/materials', learningMaterialRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 
 

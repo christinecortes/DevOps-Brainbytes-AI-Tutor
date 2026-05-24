@@ -48,7 +48,7 @@ function SignedInHome({ user, prefs }) {
           <a className="card" style={styles.actionCard}>
             <div style={styles.actionIcon}>⚙️</div>
             <h3 style={{ marginBottom: 4 }}>Personalize</h3>
-            <p style={styles.actionText}>Pick your avatar, subjects, and study goals.</p>
+            <p style={styles.actionText}>Pick your avatar, study time target, and personal goals.</p>
           </a>
         </Link>
       </section>
@@ -94,7 +94,7 @@ function SignedOutHome() {
         <FeatureCard
           icon="🎯"
           title="Personalize"
-          text="Set your name, grade level, and the subjects you want to focus on."
+          text="Set your display name, study time target, and personal goal reminder that shows on the dashboard."
         />
       </section>
     </div>

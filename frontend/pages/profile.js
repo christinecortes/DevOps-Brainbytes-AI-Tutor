@@ -1,9 +1,8 @@
 /*
  *   1. Identity card     -- avatar emoji picker, display name
- *   2. Learning style    -- grade level, subjects-of-interest chips (not implemented)
- *   3. Study goals       -- daily-minutes target + free-text goal
- *   4. Account info      -- email (read-only) + change password notice (soon?)
- *   5. Danger zone       -- log out
+ *   2. Study goals       -- daily-minutes target + free-text goal
+ *   3. Account info      -- email (read-only) + change password notice (soon?)
+ *   4. Danger zone       -- log out
  *
  * Where the data lives (will revise soon so that the avatar, grade level, and goals will also be persisted):
  *   - name, email, preferredSubjects -> backend (/api/users/profile)

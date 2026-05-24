@@ -151,9 +151,4 @@ export const dashboardApi = {
   stats: () => api.get('/api/dashboard/stats').then(r => r.data)
 };
 
-export const materialApi = {
-  list: (params = {}) => api.get('/api/materials', { params }).then(r => r.data),
-  byId: (id)          => api.get(`/api/materials/${id}`).then(r => r.data)
-};
-
 export default api;
