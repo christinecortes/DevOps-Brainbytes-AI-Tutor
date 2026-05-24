@@ -144,7 +144,9 @@ export const chatApi = {
     api.get(`/api/chat/history/${sessionId}`, { params: { page, limit } })
        .then(r => r.data),
   sessions: () =>
-    api.get('/api/chat/sessions').then(r => r.data)
+    api.get('/api/chat/sessions').then(r => r.data),
+  renameSession: (sessionId, title) =>
+    api.patch(`/api/chat/sessions/${sessionId}`, { title }).then(r => r.data)
 };
 
 export const dashboardApi = {

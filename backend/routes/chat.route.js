@@ -3,7 +3,8 @@ const express = require('express');
 const {
   sendMessage,
   getChatHistory,
-  getUserSessions
+  getUserSessions,
+  renameSession
 } = require('../controllers/chat.controller.js');
 
 const {
@@ -47,6 +48,14 @@ router.get(
   historyValidator,
   validationMiddleware,
   getChatHistory
+);
+
+
+// RENAME A SESSION
+router.patch(
+  '/sessions/:sessionId',
+  authMiddleware,
+  renameSession
 );
 
 

@@ -193,8 +193,40 @@ const getUserSessions = async (req, res) => {
 };
 
 
+// RENAME A SESSION
+const renameSession = async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const { title } = req.body;
+    const userId = req.user._id;
+
+    if (!title || !title.trim()) {
+      return res.status(400).json({ success: false, message: 'Title is required' });
+    }
+
+    const session = await Session.findOne({ sessionId, userId });
+    if (!session) {
+      return res.status(404).json({ success: false, message: 'Session not found' });
+    }
+
+    session.title = title.trim();
+    await session.save();
+
+    return res.status(200).json({
+      success: true,
+      session: { sessionId, title: session.title }
+    });
+
+  } catch (error) {
+    console.error('Rename session error:', error);
+    return res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+
 module.exports = {
   sendMessage,
   getChatHistory,
-  getUserSessions
+  getUserSessions,
+  renameSession
 };

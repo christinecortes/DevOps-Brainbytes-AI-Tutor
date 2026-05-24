@@ -38,10 +38,15 @@ export default function ChatPage() {
   const [loadingMsgs, setLoadingMsgs] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  // Inline title editing state
-  const [editingId, setEditingId]     = useState(null);   // sessionId being edited
+  // Inline title editing state (sidebar)
+  const [editingId, setEditingId]     = useState(null);
   const [editingTitle, setEditingTitle] = useState('');
   const editInputRef = useRef(null);
+
+  // Inline title editing state (top bar)
+  const [titleEdit, setTitleEdit]         = useState(false);
+  const [titleEditText, setTitleEditText] = useState('');
+  const titleEditRef = useRef(null);
 
   const msgEndRef        = useRef(null);
   const inputRef         = useRef(null);
@@ -98,13 +103,21 @@ export default function ChatPage() {
     }
   }, [ready, loadingMsgs]);
 
-  // Auto-focus the title input when editing starts
+  // Auto-focus the sidebar title input when editing starts
   useEffect(() => {
     if (editingId && editInputRef.current) {
       editInputRef.current.focus();
       editInputRef.current.select();
     }
   }, [editingId]);
+
+  // Auto-focus the top bar title input when editing starts
+  useEffect(() => {
+    if (titleEdit && titleEditRef.current) {
+      titleEditRef.current.focus();
+      titleEditRef.current.select();
+    }
+  }, [titleEdit]);
 
   useEffect(() => {
     initialScrollRef.current = true;
@@ -195,17 +208,42 @@ export default function ChatPage() {
     const newTitle = editingTitle.trim();
     if (!newTitle) { cancelEdit(); return; }
 
-    // Optimistically update local state
     setSessions(prev =>
       prev.map(s => s.sessionId === sessionId ? { ...s, title: newTitle } : s)
     );
     cancelEdit();
 
-    // Persist to backend if the API supports it; silently ignore if not yet wired up
     try {
-      if (chatApi.renameSession) {
-        await chatApi.renameSession(sessionId, newTitle);
-      }
+      await chatApi.renameSession(sessionId, newTitle);
+    } catch (err) {
+      console.error('Could not save session title:', err);
+    }
+  }
+
+  // ---------- Top-bar title editing ----------
+  function startTitleEdit() {
+    const active = sessions.find(s => s.sessionId === activeId);
+    if (!active) return;
+    setTitleEditText(sessionLabel(active));
+    setTitleEdit(true);
+  }
+
+  function cancelTitleEdit() {
+    setTitleEdit(false);
+    setTitleEditText('');
+  }
+
+  async function commitTitleEdit() {
+    const newTitle = titleEditText.trim();
+    setTitleEdit(false);
+    if (!newTitle || !activeId) return;
+
+    setSessions(prev =>
+      prev.map(s => s.sessionId === activeId ? { ...s, title: newTitle } : s)
+    );
+
+    try {
+      await chatApi.renameSession(activeId, newTitle);
     } catch (err) {
       console.error('Could not save session title:', err);
     }
@@ -296,11 +334,37 @@ export default function ChatPage() {
           >
             {sidebarOpen ? '\u2715 Hide' : '\u2630 Sessions'}
           </button>
-          {/* <span style={{ fontSize: 12, color: '#9ca3af' }}>
-            {activeId
-              ? 'Session \u00b7 ' + activeId.slice(0, 8) + '\u2026'
-              : 'No active session'}
-          </span> */}
+
+          {activeId && (() => {
+            const active = sessions.find(s => s.sessionId === activeId);
+            if (!active) return null;
+            return titleEdit ? (
+              <input
+                ref={titleEditRef}
+                value={titleEditText}
+                onChange={e => setTitleEditText(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') commitTitleEdit();
+                  if (e.key === 'Escape') cancelTitleEdit();
+                }}
+                onBlur={commitTitleEdit}
+                style={styles.topBarTitleInput}
+                className="topbar-title-input"
+              />
+            ) : (
+              <div style={styles.topBarTitle}>
+                <span style={styles.topBarTitleSpan}>{sessionLabel(active)}</span>
+                <button
+                  onClick={startTitleEdit}
+                  style={styles.editBtn}
+                  title="Rename session"
+                  aria-label="Rename session"
+                >✏️</button>
+              </div>
+            );
+          })()}
+
+          <div className="topbar-spacer" style={{ width: 80, flexShrink: 0 }} />
         </div>
 
         <div style={styles.window}>
@@ -462,7 +526,39 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '10px 14px',
-    borderBottom: '1px solid #f3f4f6'
+    borderBottom: '1px solid #f3f4f6',
+    gap: 8
+  },
+  topBarTitle: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 4,
+    flex: 1,
+    minWidth: 0,
+    justifyContent: 'center'
+  },
+  topBarTitleSpan: {
+    fontSize: 14,
+    fontWeight: 600,
+    color: '#1f2937',
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis'
+  },
+  topBarTitleInput: {
+    flex: 1,
+    minWidth: 0,
+    width: '100%',
+    fontSize: 14,
+    fontWeight: 600,
+    color: '#1f2937',
+    border: '1px solid #a5b4fc',
+    borderRadius: 6,
+    padding: '3px 8px',
+    outline: 'none',
+    fontFamily: 'inherit',
+    background: '#fff',
+    textAlign: 'center'
   },
   window: { flex: 1, overflowY: 'auto', padding: 16 },
   center: { textAlign: 'center', padding: '40px 16px', color: '#6b7280' },
