@@ -119,7 +119,7 @@ Once all containers are running, open your browser:
 
 ### Diagram
 
-![Alt text](assets/brainbytes-architecture-diagram.png)
+![Alt text](assets/brainbytes-architecture-diagram-v2.png)
 
 ### Summary of Connections
 
