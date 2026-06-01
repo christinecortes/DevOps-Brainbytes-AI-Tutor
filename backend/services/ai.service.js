@@ -1,7 +1,6 @@
 const detectQuestionType = require('../utils/detectQuestionType');
-const detectSubject      = require('../utils/detectSubject');
 const sentimentService   = require('./sentiment.service');
-const suggestionService  = require('./suggestion.service');
+const { callGroq }       = require('./groq.service');
 
 
 // KNOWLEDGE BASE
@@ -193,93 +192,7 @@ function getGoodbyeResponse() {
 }
 
 
-// ALIAS / PHRASE NORMALIZATION
-
-const PHRASE_REWRITES = [
-  // Contractions
-  [/\bwhats\b/g, 'what is'],
-  [/\bwhat's\b/g, 'what is'],
-  [/\bwho's\b/g, 'who is'],
-  [/\bwhos\b/g, 'who is'],
-  [/\bhows\b/g, 'how is'],
-  [/\bhow's\b/g, 'how is'],
-
-  // Synonyms for "what is"
-  [/^tell me about /,    'what is '],
-  [/^can you explain /,  'what is '],
-  [/^explain /,          'what is '],
-  [/^describe /,         'what is '],
-  [/^define /,           'what is '],
-  [/^what does (\w+) mean$/, 'what is $1'],
-
-  // Synonyms for "who is" (people)
-  [/^who was /,          'who is '],
-
-  // Tagalog / Filipino sprinkles
-  [/^sino si /,          'who is '],
-  [/^ano ang /,          'what is '],
-  [/^ano ba ang /,       'what is '],
-];
-
-// Aliases that map ONE token to a knowledge-base topic
-const NAME_ALIASES = {
-  // History
-  'rizal':              'who is jose rizal',
-  'jose rizal':         'who is jose rizal',
-  'bonifacio':          'who is andres bonifacio',
-  'andres bonifacio':   'who is andres bonifacio',
-  'aguinaldo':          'who is emilio aguinaldo',
-  'lapu lapu':          'who is lapu-lapu',
-  'lapulapu':           'who is lapu-lapu',
-  'edsa':               'what is the edsa revolution',
-  'people power':       'what is the edsa revolution',
-  'katipunan':          'what is the katipunan',
-  'martial law':        'what is martial law',
-  'mabini':             'who is apolinario mabini',
-  'apolinario mabini':  'who is apolinario mabini',
-  'marcos':             'who is ferdinand marcos',
-  'ferdinand marcos':   'who is ferdinand marcos',
-  'cory aquino':        'who is corazon aquino',
-  'corazon aquino':     'who is corazon aquino',
-  'aquino':             'who is corazon aquino',
-  'battle of mactan':   'what is the battle of mactan',
-  'rizal day':          'what is rizal day',
-  'philippine revolution': 'what is the philippine revolution',
-  'philippines':           'what is the philippines',
-
-  // Science
-  'photosynthesis':  'what is photosynthesis',
-  'gravity':         'what is gravity',
-  'dna':             'what is dna',
-  'water cycle':     'what is the water cycle',
-  'newtons laws':    'what are newtons laws',
-  "newton's laws":   'what are newtons laws',
-  'solar system':    'what is the solar system',
-  'periodic table':  'what is the periodic table',
-  'climate change':  'what is climate change',
-  'respiration':     'what is respiration',
-  'evaporation':     'what is evaporation',
-
-  // Math
-  'pi':              'what is pi',
-  'algebra':         'what is algebra',
-  'geometry':        'what is geometry',
-  'calculus':        'what is calculus',
-  'statistics':      'what is statistics',
-  'probability':     'what is probability',
-  'pythagorean theorem': 'what is the pythagorean theorem',
-  'mean':            'what is the mean',
-  'median':          'what is the median',
-  'mode':            'what is the mode',
-  'square root':     'what is a square root',
-
-  // General
-  'scientific method': 'what is the scientific method',
-  'hypothesis':        'what is a hypothesis',
-};
-
-
-// NORMALIZATION + FUZZY MATCH
+// NORMALIZATION
 
 const normalize = (q) =>
   q.toLowerCase()
@@ -288,93 +201,7 @@ const normalize = (q) =>
    .replace(/\s+/g, ' ')
    .trim();
 
-const rewritePhrases = (text) => {
-  let out = text;
-  for (const [pattern, replacement] of PHRASE_REWRITES) {
-    out = out.replace(pattern, replacement);
-  }
-  return out.trim();
-};
 
-const aliasLookup = (normalized) => {
-  const keys = Object.keys(NAME_ALIASES).sort((a, b) => b.length - a.length);
-  for (const k of keys) {
-    const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    if (new RegExp('\\b' + escaped + '\\b').test(normalized)) return NAME_ALIASES[k];
-  }
-  return null;
-};
-
-// Simple Levenshtein distance for fuzzy matching (small + dependency-free).
-function levenshtein(a, b) {
-  if (a === b) return 0;
-  const al = a.length, bl = b.length;
-  if (al === 0) return bl;
-  if (bl === 0) return al;
-  const dp = Array.from({ length: al + 1 }, () => new Array(bl + 1).fill(0));
-  for (let i = 0; i <= al; i++) dp[i][0] = i;
-  for (let j = 0; j <= bl; j++) dp[0][j] = j;
-  for (let i = 1; i <= al; i++) {
-    for (let j = 1; j <= bl; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + cost
-      );
-    }
-  }
-  return dp[al][bl];
-}
-
-// Find the best knowledge-base key within a similarity threshold.
-function fuzzyMatchKB(normalized) {
-  let bestKey = null;
-  let bestSubject = null;
-  let bestScore = Infinity;
-  for (const subject of Object.keys(knowledgeBase)) {
-    for (const key of Object.keys(knowledgeBase[subject])) {
-      if (normalized === key) return { subject, key, score: 0 };
-      const d = levenshtein(normalized, key);
-      if (d <= Math.max(2, Math.floor(key.length * 0.2)) && d < bestScore) {
-        bestScore = d;
-        bestKey = key;
-        bestSubject = subject;
-      }
-    }
-  }
-  return bestKey ? { subject: bestSubject, key: bestKey, score: bestScore } : null;
-}
-
-// Content-word match
-const STOPWORDS = new Set([
-  'what','is','the','a','an','do','does','how','why','tell','me','about',
-  'who','was','were','can','you','define','explain','describe','i','am','im',
-  'dont','don\'t','do','not','understand','confused','stuck','lost','frustrated',
-  'help','this','that','it','please','of','for','to','on','in','at','with','and',
-  'or','but','really','very','so','still','just','now','then'
-]);
-
-function contentWordMatch(normalized) {
-  const words = normalized.split(/\s+/).filter(w => w && !STOPWORDS.has(w));
-  if (words.length === 0) return null;
-  for (const subject of Object.keys(knowledgeBase)) {
-    for (const key of Object.keys(knowledgeBase[subject])) {
-      const keyWords = key.split(/\s+/).filter(w => !STOPWORDS.has(w));
-      if (keyWords.length === 0) continue;
-      const allFound = words.every(uw => {
-        return keyWords.some(kw => {
-          if (kw === uw) return true;
-          if (Math.abs(kw.length - uw.length) > 3) return false;
-          const limit = uw.length >= 5 ? 2 : uw.length >= 4 ? 1 : 0;
-          return levenshtein(uw, kw) <= limit;
-        });
-      });
-      if (allFound) return { subject, key };
-    }
-  }
-  return null;
-}
 
 
 // MATH ENGINE
@@ -548,17 +375,18 @@ function handleFollowup(userText, previousMessages) {
   const lower = userText.toLowerCase().trim();
   const lastAI = getLastAIMessage(previousMessages);
 
+  // Conversational replies are not subject-specific
   if (/^(thanks?|thank you|salamat|ty)\b/i.test(lower)) {
     return {
       response: "You're welcome! Want to keep going? Ask me anything else.",
-      category: lastAI ? lastAI.category : 'General'
+      category: 'General'
     };
   }
 
   if (/^(ok|okay|got it|i see|sige)\b/i.test(lower)) {
     return {
       response: 'Great! What would you like to explore next?',
-      category: lastAI ? lastAI.category : 'General'
+      category: 'General'
     };
   }
 
@@ -691,15 +519,13 @@ const generateResponse = async (question, previousMessages = []) => {
     if (conv === 'greeting') {
       return {
         subject: 'General', questionType: 'General', sentiment,
-        response: getGreetingResponse(),
-        suggestions: suggestionService('General')
+        response: getGreetingResponse()
       };
     }
     if (conv === 'goodbye') {
       return {
         subject: 'General', questionType: 'General', sentiment,
-        response: getGoodbyeResponse(),
-        suggestions: []
+        response: getGoodbyeResponse()
       };
     }
 
@@ -710,8 +536,7 @@ const generateResponse = async (question, previousMessages = []) => {
         subject:      fu.category,
         questionType: detectQuestionType(originalText),
         sentiment,
-        response:     opening + fu.response,
-        suggestions:  suggestionService(fu.category)
+        response:     opening + fu.response
       };
     }
 
@@ -720,8 +545,7 @@ const generateResponse = async (question, previousMessages = []) => {
     if (mathAnswer) {
       return {
         subject: 'Math', questionType: 'Example', sentiment,
-        response: opening + mathAnswer,
-        suggestions: suggestionService('Math')
+        response: opening + mathAnswer
       };
     }
 
@@ -730,58 +554,28 @@ const generateResponse = async (question, previousMessages = []) => {
     if (temp) {
       return {
         subject: 'Science', questionType: 'Example', sentiment,
-        response: opening + temp,
-        suggestions: suggestionService('Science')
+        response: opening + temp
       };
     }
     const conv2 = tryUnitConversion(originalText);
     if (conv2) {
       return {
         subject: 'Math', questionType: 'Example', sentiment,
-        response: opening + conv2,
-        suggestions: suggestionService('Math')
+        response: opening + conv2
       };
     }
 
-    // Knowledge-base lookup
-    let normalized = normalize(originalText);
-    normalized = rewritePhrases(normalized);
-
-    const aliasedKey = aliasLookup(normalized);
-    if (aliasedKey) {
-      for (const subj of Object.keys(knowledgeBase)) {
-        if (knowledgeBase[subj][aliasedKey]) {
-          return {
-            subject: subj,
-            questionType: detectQuestionType(originalText),
-            sentiment,
-            response: opening + knowledgeBase[subj][aliasedKey],
-            suggestions: suggestionService(subj)
-          };
-        }
+    // Exact knowledge-base lookup; typos and unknown questions fall through to Groq
+    const normalized = normalize(originalText);
+    for (const subj of Object.keys(knowledgeBase)) {
+      if (knowledgeBase[subj][normalized]) {
+        return {
+          subject: subj,
+          questionType: detectQuestionType(originalText),
+          sentiment,
+          response: opening + knowledgeBase[subj][normalized]
+        };
       }
-    }
-
-    const fuzzy = fuzzyMatchKB(normalized);
-    if (fuzzy) {
-      return {
-        subject: fuzzy.subject,
-        questionType: detectQuestionType(originalText),
-        sentiment,
-        response: opening + knowledgeBase[fuzzy.subject][fuzzy.key],
-        suggestions: suggestionService(fuzzy.subject)
-      };
-    }
-
-    const cw = contentWordMatch(normalized);
-    if (cw) {
-      return {
-        subject: cw.subject,
-        questionType: detectQuestionType(originalText),
-        sentiment,
-        response: opening + knowledgeBase[cw.subject][cw.key],
-        suggestions: suggestionService(cw.subject)
-      };
     }
 
     if (isPureEmotion(originalText)) {
@@ -792,20 +586,36 @@ const generateResponse = async (question, previousMessages = []) => {
         subject: 'General',
         questionType: 'General',
         sentiment,
-        response: opening + invite,
-        suggestions: suggestionService('General')
+        response: opening + invite
       };
     }
 
-    // Fallback
-    const subject      = detectSubject(originalText);
     const questionType = detectQuestionType(originalText);
+
+    // Try Groq for questions the knowledge base doesn't cover
+    try {
+      const groqResult = await callGroq(originalText, previousMessages);
+      if (groqResult) {
+        // Groq provides the subject; default to General if it skipped the label
+        const subject = groqResult.subject || 'General';
+        return {
+          subject,
+          questionType,
+          sentiment,
+          response: opening + groqResult.text
+        };
+      }
+    } catch (groqError) {
+      console.error('Groq API failed, using rule-based fallback:', groqError.message);
+    }
+
+    // Rule-based fallback (Groq unavailable)
+    const subject = 'General';
     return {
       subject,
       questionType,
       sentiment,
-      response: opening + intentFallback(subject, questionType, originalText),
-      suggestions: suggestionService(subject)
+      response: opening + intentFallback(subject, questionType, originalText)
     };
 
   } catch (error) {
@@ -814,8 +624,7 @@ const generateResponse = async (question, previousMessages = []) => {
       subject: 'General',
       questionType: 'General',
       sentiment: 'Neutral',
-      response: 'Something went wrong while generating a response. Please try again.',
-      suggestions: []
+      response: 'Something went wrong while generating a response. Please try again.'
     };
   }
 };

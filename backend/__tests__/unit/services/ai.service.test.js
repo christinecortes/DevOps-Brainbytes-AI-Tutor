@@ -39,38 +39,11 @@ describe('generateResponse — math calculations', () => {
 });
 
 describe('generateResponse — knowledge base lookup', () => {
-  // Exact alias "pi" maps to the pi KB entry
-  it('returns the pi definition when input is exactly "pi"', async () => {
-    const result = await generateResponse('pi');
-    expect(result.subject).toBe('Math');
-    expect(result.response).toMatch(/3\.14159|ratio|circumference/i);
-  });
-
-  // "pip" must NOT fuzzy-match "pi" (3-char words require exact match)
-  it('does not return the pi definition for "pip"', async () => {
-    const result = await generateResponse('pip');
-    expect(result.response).not.toMatch(/3\.14159/);
-  });
-
-  // "philippines" must resolve to the correct History entry, not pi
-  it('returns Philippines info for "philippines" rather than pi', async () => {
-    const result = await generateResponse('philippines');
-    expect(result.subject).toBe('History');
-    expect(result.response).toMatch(/archipelago|southeast asia/i);
-  });
-
-  // Photosynthesis lookup
+  // Exact key match against the knowledge base
   it('returns a photosynthesis explanation for "what is photosynthesis"', async () => {
     const result = await generateResponse('what is photosynthesis');
     expect(result.subject).toBe('Science');
     expect(result.response).toMatch(/plant|glucose|oxygen/i);
-  });
-
-  // Rizal alias lookup
-  it('returns Jose Rizal information for the alias "rizal"', async () => {
-    const result = await generateResponse('rizal');
-    expect(result.subject).toBe('History');
-    expect(result.response).toMatch(/jose rizal|national hero/i);
   });
 });
 
