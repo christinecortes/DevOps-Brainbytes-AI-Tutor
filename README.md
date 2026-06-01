@@ -51,12 +51,12 @@ Create a file named `.env` inside the `backend/` folder and paste the following:
 PORT=3001
 MONGO_URI=mongodb://localhost:27017/brainbytes
 JWT_SECRET=your_secret_key_here
-HUGGINGFACE_TOKEN=your_huggingface_token_here
+GROQ_API_KEY=your_groq_api_key_here
 ```
 
 > **JWT_SECRET** — any long random string used to sign login tokens.
 >
-> **HUGGINGFACE_TOKEN** — sign up at [https://huggingface.co](https://huggingface.co) and generate a free token under Settings > Access Tokens.
+> **GROQ_API_KEY** — sign up at https://console.groq.com and generate a free API key under API Keys.
 >
 > The `MONGO_URI` uses `localhost` for native development. Docker automatically overrides this to use the internal container hostname.
 
@@ -128,7 +128,7 @@ Once all containers are running, open your browser:
 | User's browser | Frontend container | HTTP | `localhost:8080` |
 | User's browser | Backend container | HTTP (API calls via NEXT_PUBLIC_API_URL) | `localhost:3001` |
 | Backend container | MongoDB container | MongoDB driver | `mongo:27017` (internal) |
-| Backend container | HuggingFace API | HTTPS | External cloud |
+| Backend container | Groq API | HTTPS | External cloud |
 | Developer / Compass | MongoDB container | MongoDB driver | `localhost:27018` |
 
 ---
@@ -249,13 +249,13 @@ The project has three layers of tests.
 **Unit tests (Backend)** — test individual functions in isolation:
 ```bash
 cd backend
-npm test -- --testPathPattern=unit
+npm test -- --testPathPatterns=unit
 ```
 
 **Integration tests (Backend)** — test full API routes against a real MongoDB test database:
 ```bash
 cd backend
-npm test -- --testPathPattern=integration
+npm test -- --testPathPatterns=integration
 ```
 
 **End-to-End tests (E2E)** — drive a real browser through the full application using Puppeteer. The app must be running before executing these:
@@ -274,7 +274,7 @@ E2E tests cover: landing page, login flow, chat interactions, and chat history.
 The project is currently set up for local development. To deploy to a server:
 
 1. Copy the project to the server
-2. Create `backend/.env` and `frontend/.env` with production values (use a strong random `JWT_SECRET`, production `MONGO_URI`, and valid `HUGGINGFACE_TOKEN`)
+2. Create `backend/.env` and `frontend/.env` with production values (use a strong random `JWT_SECRET`, production `MONGO_URI`, and valid `GROQ_API_KEY`)
 3. Run:
    ```bash
    docker compose up --build -d
