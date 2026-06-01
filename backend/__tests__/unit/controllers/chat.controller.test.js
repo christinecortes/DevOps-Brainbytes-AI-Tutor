@@ -25,7 +25,6 @@ const FAKE_AI_RESULT = {
   subject: 'Math',
   questionType: 'Definition',
   sentiment: 'Neutral',
-  suggestions: [],
 };
 
 beforeEach(() => {

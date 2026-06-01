@@ -86,8 +86,7 @@ const sendMessage = async (req, res) => {
       success: true,
       sessionId: activeSessionId,
       userMessage,
-      aiMessage,
-      suggestions: aiResult.suggestions
+      aiMessage
     });
 
   } catch (error) {
