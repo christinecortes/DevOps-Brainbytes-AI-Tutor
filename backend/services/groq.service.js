@@ -1,4 +1,4 @@
-it const axios = require('axios');
+const axios = require('axios');
 
 const VALID_SUBJECTS = new Set(['Math', 'Science', 'History', 'General']);
 
