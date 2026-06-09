@@ -14,22 +14,24 @@ const analyzeSentiment = (message) => {
     t.includes('ugh') ||
     t.includes('useless') ||
     t.includes('give up')
-  ) return 'Frustrated';
+  )
+    return 'Frustrated';
 
   // CONFUSED
   if (
     t.includes('confused') ||
     t.includes("don't understand") ||
-    t.includes("dont understand") ||
+    t.includes('dont understand') ||
     t.includes("don't get") ||
-    t.includes("dont get") ||
+    t.includes('dont get') ||
     t.includes('no idea') ||
     t.includes("don't know") ||
-    t.includes("dont know") ||
+    t.includes('dont know') ||
     t.includes('hard') ||
     t.includes('difficult') ||
     t.includes('not sure')
-  ) return 'Confused';
+  )
+    return 'Confused';
 
   // POSITIVE
   if (
@@ -43,7 +45,8 @@ const analyzeSentiment = (message) => {
     t.includes('love it') ||
     t.includes('perfect') ||
     t.includes('amazing')
-  ) return 'Positive';
+  )
+    return 'Positive';
 
   return 'Neutral';
 };

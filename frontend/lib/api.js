@@ -7,7 +7,7 @@ const BASE_URL =
 
 //  Storage keys
 const TOKEN_KEY = 'bb_token';
-const USER_KEY  = 'bb_user';
+const USER_KEY = 'bb_user';
 const PREFS_PREFIX = 'bb_prefs:';
 
 // Returns every localStorage key that starts with bb_
@@ -28,7 +28,6 @@ export function clearUserData() {
   for (const k of listBbKeys()) localStorage.removeItem(k);
 }
 
-
 //  Token + user helpers
 export function saveAuth(token, user) {
   if (typeof window === 'undefined') return;
@@ -42,7 +41,7 @@ export function loadAuth() {
   const userStr = localStorage.getItem(USER_KEY);
   return {
     token,
-    user: userStr ? JSON.parse(userStr) : null
+    user: userStr ? JSON.parse(userStr) : null,
   };
 }
 
@@ -50,21 +49,20 @@ export function isAuthed() {
   return !!loadAuth().token;
 }
 
-
 //  Local preferences  (per-user)
 const DEFAULT_PREFS = {
   avatarEmoji: '🦊',
   gradeLevel: 'College',
   dailyMinutesGoal: 30,
   theme: 'light',
-  studyGoals: ''
+  studyGoals: '',
 };
 
 // Build the prefs key for the currently logged-in user.
 // Falls back to a stable anonymous key if somehow called pre-login.
 function prefsKey() {
   const { user } = loadAuth();
-  const id = user && user.id ? user.id : (user && user._id ? user._id : 'anon');
+  const id = user && user.id ? user.id : user && user._id ? user._id : 'anon';
   return PREFS_PREFIX + id;
 }
 
@@ -83,11 +81,10 @@ export function savePrefs(prefs) {
   localStorage.setItem(prefsKey(), JSON.stringify(prefs));
 }
 
-
 //  Axios instance with JWT injection
 const api = axios.create({
   baseURL: BASE_URL,
-  timeout: 20000
+  timeout: 20000,
 });
 
 api.interceptors.request.use((config) => {
@@ -98,7 +95,6 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
-
 
 //  Feature-grouped API helpers
 export const authApi = {
@@ -114,9 +110,9 @@ export const authApi = {
       const u = data.user || {};
       savePrefs({
         ...DEFAULT_PREFS,
-        avatarEmoji:      u.avatarEmoji      ?? DEFAULT_PREFS.avatarEmoji,
+        avatarEmoji: u.avatarEmoji ?? DEFAULT_PREFS.avatarEmoji,
         dailyMinutesGoal: u.dailyMinutesGoal ?? DEFAULT_PREFS.dailyMinutesGoal,
-        studyGoals:       u.studyGoals       ?? DEFAULT_PREFS.studyGoals,
+        studyGoals: u.studyGoals ?? DEFAULT_PREFS.studyGoals,
       });
     }
     return data;
@@ -124,33 +120,35 @@ export const authApi = {
   async register(name, email, password, preferredSubjects = []) {
     clearUserData();
     const { data } = await api.post('/api/auth/register', {
-      name, email, password, preferredSubjects
+      name,
+      email,
+      password,
+      preferredSubjects,
     });
     if (data.success) saveAuth(data.token, data.user);
     return data;
   },
-  logout() { clearUserData(); }
+  logout() {
+    clearUserData();
+  },
 };
 
 export const userApi = {
-  getProfile:    ()        => api.get('/api/users/profile').then(r => r.data),
-  updateProfile: (payload) => api.put('/api/users/profile', payload).then(r => r.data)
+  getProfile: () => api.get('/api/users/profile').then((r) => r.data),
+  updateProfile: (payload) => api.put('/api/users/profile', payload).then((r) => r.data),
 };
 
 export const chatApi = {
-  send: (text, sessionId) =>
-    api.post('/api/chat/send', { text, sessionId }).then(r => r.data),
+  send: (text, sessionId) => api.post('/api/chat/send', { text, sessionId }).then((r) => r.data),
   history: (sessionId, page = 1, limit = 50) =>
-    api.get(`/api/chat/history/${sessionId}`, { params: { page, limit } })
-       .then(r => r.data),
-  sessions: () =>
-    api.get('/api/chat/sessions').then(r => r.data),
+    api.get(`/api/chat/history/${sessionId}`, { params: { page, limit } }).then((r) => r.data),
+  sessions: () => api.get('/api/chat/sessions').then((r) => r.data),
   renameSession: (sessionId, title) =>
-    api.patch(`/api/chat/sessions/${sessionId}`, { title }).then(r => r.data)
+    api.patch(`/api/chat/sessions/${sessionId}`, { title }).then((r) => r.data),
 };
 
 export const dashboardApi = {
-  stats: () => api.get('/api/dashboard/stats').then(r => r.data)
+  stats: () => api.get('/api/dashboard/stats').then((r) => r.data),
 };
 
 export default api;

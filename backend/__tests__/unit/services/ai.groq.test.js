@@ -8,14 +8,20 @@ beforeEach(() => jest.clearAllMocks());
 
 describe('generateResponse — Groq primary path', () => {
   it('calls Groq for questions not in the knowledge base', async () => {
-    callGroq.mockResolvedValue({ subject: 'Science', text: 'Quantum entanglement links two particles so measuring one instantly affects the other, regardless of distance.' });
+    callGroq.mockResolvedValue({
+      subject: 'Science',
+      text: 'Quantum entanglement links two particles so measuring one instantly affects the other, regardless of distance.',
+    });
     const result = await generateResponse('explain quantum entanglement');
     expect(callGroq).toHaveBeenCalledTimes(1);
     expect(result.response).toContain('Quantum entanglement links two particles');
   });
 
   it('uses the subject label returned by Groq', async () => {
-    callGroq.mockResolvedValue({ subject: 'Science', text: 'Quantum entanglement is a phenomenon.' });
+    callGroq.mockResolvedValue({
+      subject: 'Science',
+      text: 'Quantum entanglement is a phenomenon.',
+    });
     const result = await generateResponse('explain quantum entanglement');
     expect(result.subject).toBe('Science');
   });
@@ -28,7 +34,10 @@ describe('generateResponse — Groq primary path', () => {
   });
 
   it('returns the correct response shape from the Groq path', async () => {
-    callGroq.mockResolvedValue({ subject: 'General', text: 'Blockchain is a distributed ledger technology.' });
+    callGroq.mockResolvedValue({
+      subject: 'General',
+      text: 'Blockchain is a distributed ledger technology.',
+    });
     const result = await generateResponse('what is blockchain');
     expect(result).toHaveProperty('subject');
     expect(result).toHaveProperty('questionType');
@@ -37,10 +46,13 @@ describe('generateResponse — Groq primary path', () => {
   });
 
   it('passes previous messages to Groq for conversation context', async () => {
-    callGroq.mockResolvedValue({ subject: 'Science', text: 'DNA replication uses helicase to unwind the double helix.' });
+    callGroq.mockResolvedValue({
+      subject: 'Science',
+      text: 'DNA replication uses helicase to unwind the double helix.',
+    });
     const previousMessages = [
       { sender: 'user', text: 'What is DNA?' },
-      { sender: 'ai',   text: 'DNA is a double-helix molecule that carries genetic information.' }
+      { sender: 'ai', text: 'DNA is a double-helix molecule that carries genetic information.' },
     ];
     await generateResponse('how does replication work?', previousMessages);
     expect(callGroq).toHaveBeenCalledWith('how does replication work?', previousMessages);

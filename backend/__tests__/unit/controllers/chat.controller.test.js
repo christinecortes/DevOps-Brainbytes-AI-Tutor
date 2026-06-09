@@ -9,7 +9,12 @@ const Message = require('../../../models/message.model.js');
 const Session = require('../../../models/session.model.js');
 const aiService = require('../../../services/ai.service.js');
 const generateSessionId = require('../../../utils/generateSessionId.js');
-const { sendMessage, getChatHistory, getUserSessions } = require('../../../controllers/chat.controller');
+const {
+  sendMessage,
+  getChatHistory,
+  getUserSessions,
+  renameSession,
+} = require('../../../controllers/chat.controller');
 
 function mockRes() {
   const res = {};
@@ -36,7 +41,7 @@ describe('sendMessage', () => {
   // Valid text with no existing session creates messages and returns 201
   it('returns 201 with sessionId, userMessage, and aiMessage on success', async () => {
     const userMsg = { _id: 'u1', text: 'What is algebra?', sender: 'user' };
-    const aiMsg   = { _id: 'a1', text: FAKE_AI_RESULT.response, sender: 'ai' };
+    const aiMsg = { _id: 'a1', text: FAKE_AI_RESULT.response, sender: 'ai' };
 
     Message.find.mockReturnValue({ sort: jest.fn().mockResolvedValue([]) });
     Message.create.mockResolvedValueOnce(userMsg).mockResolvedValueOnce(aiMsg);
@@ -66,10 +71,7 @@ describe('sendMessage', () => {
 
     await sendMessage(req, res);
 
-    expect(aiService.generateResponse).toHaveBeenCalledWith(
-      'What is gravity?',
-      expect.any(Array)
-    );
+    expect(aiService.generateResponse).toHaveBeenCalledWith('What is gravity?', expect.any(Array));
   });
 
   // Empty text must fail with 400 before hitting the AI service
@@ -104,6 +106,24 @@ describe('sendMessage', () => {
     expect(payload.sessionId).toBe(FAKE_SESSION_ID);
   });
 
+  // An unowned sessionId is silently replaced with a fresh one
+  it('generates a new sessionId when the provided one does not belong to the user', async () => {
+    Session.findOne.mockResolvedValueOnce(null); // ownership check — not owned
+    Message.find.mockReturnValue({ sort: jest.fn().mockResolvedValue([]) });
+    Message.create.mockResolvedValue({});
+    Session.findOne.mockResolvedValueOnce(null); // existence check — create new
+    Session.create.mockResolvedValue({});
+
+    const req = { user: FAKE_USER, body: { text: 'Hello', sessionId: 'foreign-session' } };
+    const res = mockRes();
+
+    await sendMessage(req, res);
+
+    expect(generateSessionId).toHaveBeenCalled();
+    const payload = res.json.mock.calls[0][0];
+    expect(payload.sessionId).toBe(FAKE_SESSION_ID);
+  });
+
   // AI service error propagates as 500
   it('returns 500 when the AI service throws an error', async () => {
     Message.find.mockReturnValue({ sort: jest.fn().mockResolvedValue([]) });
@@ -125,8 +145,8 @@ describe('getChatHistory', () => {
   it('returns 200 with message list when session belongs to the requesting user', async () => {
     Session.findOne.mockResolvedValue({ sessionId: FAKE_SESSION_ID, userId: FAKE_USER._id });
     Message.find.mockReturnValue({
-      sort:  jest.fn().mockReturnThis(),
-      skip:  jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
       limit: jest.fn().mockResolvedValue([{ _id: 'm1', text: 'hi', sender: 'user' }]),
     });
 
@@ -136,9 +156,7 @@ describe('getChatHistory', () => {
     await getChatHistory(req, res);
 
     expect(res.status).toHaveBeenCalledWith(200);
-    expect(res.json).toHaveBeenCalledWith(
-      expect.objectContaining({ success: true, count: 1 })
-    );
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ success: true, count: 1 }));
   });
 
   // Session not owned by user returns 404
@@ -155,6 +173,19 @@ describe('getChatHistory', () => {
       expect.objectContaining({ success: false, message: 'Session not found' })
     );
   });
+
+  // A database error returns 500 instead of crashing
+  it('returns 500 when the database throws an error', async () => {
+    Session.findOne.mockRejectedValue(new Error('DB connection lost'));
+
+    const req = { user: FAKE_USER, params: { sessionId: FAKE_SESSION_ID }, query: {} };
+    const res = mockRes();
+
+    await getChatHistory(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ success: false }));
+  });
 });
 
 describe('getUserSessions', () => {
@@ -162,14 +193,22 @@ describe('getUserSessions', () => {
   it('returns 200 with count and enriched session data', async () => {
     Session.find.mockReturnValue({
       sort: jest.fn().mockReturnThis(),
-      lean: jest.fn().mockResolvedValue([
-        { sessionId: FAKE_SESSION_ID, userId: FAKE_USER._id, title: 'Algebra chat',
-          subject: 'Math', lastActivity: new Date(), createdAt: new Date() },
-      ]),
+      lean: jest
+        .fn()
+        .mockResolvedValue([
+          {
+            sessionId: FAKE_SESSION_ID,
+            userId: FAKE_USER._id,
+            title: 'Algebra chat',
+            subject: 'Math',
+            lastActivity: new Date(),
+            createdAt: new Date(),
+          },
+        ]),
     });
     Message.countDocuments.mockResolvedValue(3);
     Message.findOne.mockReturnValue({
-      sort:   jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
       select: jest.fn().mockResolvedValue({ text: 'What is algebra?' }),
     });
 
@@ -179,9 +218,7 @@ describe('getUserSessions', () => {
     await getUserSessions(req, res);
 
     expect(res.status).toHaveBeenCalledWith(200);
-    expect(res.json).toHaveBeenCalledWith(
-      expect.objectContaining({ success: true, count: 1 })
-    );
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ success: true, count: 1 }));
   });
 
   // User with no sessions gets an empty list
@@ -199,5 +236,110 @@ describe('getUserSessions', () => {
     expect(res.json).toHaveBeenCalledWith(
       expect.objectContaining({ success: true, count: 0, data: [] })
     );
+  });
+
+  // A database error returns 500 instead of crashing
+  it('returns 500 when the database throws an error', async () => {
+    Session.find.mockReturnValue({
+      sort: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockRejectedValue(new Error('DB error')),
+    });
+
+    const req = { user: FAKE_USER };
+    const res = mockRes();
+
+    await getUserSessions(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ success: false }));
+  });
+});
+
+describe('renameSession', () => {
+  const FAKE_SESSION = {
+    sessionId: FAKE_SESSION_ID,
+    userId: FAKE_USER._id,
+    title: 'Old title',
+    save: jest.fn().mockResolvedValue({}),
+  };
+
+  beforeEach(() => FAKE_SESSION.save.mockClear());
+
+  // Missing title is rejected before the database is touched
+  it('returns 400 when title is missing', async () => {
+    const req = { user: FAKE_USER, params: { sessionId: FAKE_SESSION_ID }, body: {} };
+    const res = mockRes();
+
+    await renameSession(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ success: false }));
+  });
+
+  // Blank whitespace-only title is treated the same as missing
+  it('returns 400 when title is blank whitespace', async () => {
+    const req = { user: FAKE_USER, params: { sessionId: FAKE_SESSION_ID }, body: { title: '   ' } };
+    const res = mockRes();
+
+    await renameSession(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+  });
+
+  // Sessions not owned by the requesting user cannot be renamed
+  it('returns 404 when the session does not belong to the requesting user', async () => {
+    Session.findOne.mockResolvedValue(null);
+
+    const req = {
+      user: FAKE_USER,
+      params: { sessionId: 'other-session' },
+      body: { title: 'New title' },
+    };
+    const res = mockRes();
+
+    await renameSession(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(404);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ success: false }));
+  });
+
+  // Owner can rename their session successfully
+  it('returns 200 with the updated session on success', async () => {
+    Session.findOne.mockResolvedValue(FAKE_SESSION);
+
+    const req = {
+      user: FAKE_USER,
+      params: { sessionId: FAKE_SESSION_ID },
+      body: { title: 'New title' },
+    };
+    const res = mockRes();
+
+    await renameSession(req, res);
+
+    expect(FAKE_SESSION.save).toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        success: true,
+        session: expect.objectContaining({ sessionId: FAKE_SESSION_ID }),
+      })
+    );
+  });
+
+  // A database error returns 500 instead of crashing
+  it('returns 500 when the database throws an error', async () => {
+    Session.findOne.mockRejectedValue(new Error('DB error'));
+
+    const req = {
+      user: FAKE_USER,
+      params: { sessionId: FAKE_SESSION_ID },
+      body: { title: 'New title' },
+    };
+    const res = mockRes();
+
+    await renameSession(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ success: false }));
   });
 });

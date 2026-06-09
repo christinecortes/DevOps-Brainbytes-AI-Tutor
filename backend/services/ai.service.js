@@ -1,12 +1,10 @@
 const detectQuestionType = require('../utils/detectQuestionType');
-const sentimentService   = require('./sentiment.service');
-const { callGroq }       = require('./groq.service');
-
+const sentimentService = require('./sentiment.service');
+const { callGroq } = require('./groq.service');
 
 // KNOWLEDGE BASE
 
 const knowledgeBase = {
-
   // ---- MATH ----
   Math: {
     'what is algebra':
@@ -14,7 +12,7 @@ const knowledgeBase = {
     'what is geometry':
       'Geometry is the branch of math that studies shapes, sizes, angles, and the properties of space — points, lines, triangles, circles, and 3D solids.',
     'what is pi':
-      'Pi (π) is a mathematical constant approximately equal to 3.14159. It is the ratio of a circle\'s circumference to its diameter — a value that stays the same for every circle.',
+      "Pi (π) is a mathematical constant approximately equal to 3.14159. It is the ratio of a circle's circumference to its diameter — a value that stays the same for every circle.",
     'what is a fraction':
       'A fraction represents part of a whole. The top number (numerator) tells how many parts you have; the bottom number (denominator) tells how many equal parts the whole is divided into. Example: 3/4 means 3 out of 4 equal parts.',
     'what is a prime number':
@@ -24,7 +22,7 @@ const knowledgeBase = {
     'what is calculus':
       'Calculus is the math of change. It has two main branches: differential calculus (rates of change, like speed) and integral calculus (accumulation, like distance traveled).',
     'what is a variable':
-      'A variable is a symbol — usually a letter like x or y — that stands in for a number we don\'t know yet or that can change.',
+      "A variable is a symbol — usually a letter like x or y — that stands in for a number we don't know yet or that can change.",
     'what is an equation':
       'An equation is a math statement saying two expressions are equal, joined by an "=" sign. Example: 2x + 3 = 11. Solving an equation means finding the value of the unknown.',
     'what is a percentage':
@@ -48,13 +46,13 @@ const knowledgeBase = {
     'what is a ratio':
       'A ratio compares two quantities. Example: a ratio of 3:1 means for every 3 of the first thing, there is 1 of the second. Ratios are used in maps, recipes, and scales.',
     'what is a negative number':
-      'A negative number is any number less than zero, written with a minus sign (−). On a number line, negative numbers are to the left of zero. They represent things like temperature below zero or debt.'
+      'A negative number is any number less than zero, written with a minus sign (−). On a number line, negative numbers are to the left of zero. They represent things like temperature below zero or debt.',
   },
 
   // ---- SCIENCE ----
   Science: {
     'what is gravity':
-      'Gravity is the force of attraction between objects with mass. On Earth, it pulls everything toward the planet\'s center, which is why things fall down. It also keeps the Moon orbiting Earth and Earth orbiting the Sun.',
+      "Gravity is the force of attraction between objects with mass. On Earth, it pulls everything toward the planet's center, which is why things fall down. It also keeps the Moon orbiting Earth and Earth orbiting the Sun.",
     'what is photosynthesis':
       'Photosynthesis is how plants make their own food. Using sunlight, water (from roots), and carbon dioxide (from the air), they produce glucose and release oxygen as a byproduct. Equation: 6 CO₂ + 6 H₂O + light → C₆H₁₂O₆ + 6 O₂.',
     'how do volcanoes erupt':
@@ -72,13 +70,13 @@ const knowledgeBase = {
     'what is energy':
       'Energy is the ability to do work or cause change. It comes in many forms — kinetic (motion), potential (stored), thermal (heat), light, electrical, chemical — and can be transformed from one form to another but never created or destroyed (law of conservation of energy).',
     'what is force':
-      'Force is a push or pull on an object. It can change an object\'s speed, direction, or shape. Newton\'s second law says force equals mass times acceleration (F = ma). Force is measured in Newtons.',
+      "Force is a push or pull on an object. It can change an object's speed, direction, or shape. Newton's second law says force equals mass times acceleration (F = ma). Force is measured in Newtons.",
     'what is speed':
       'Speed is the distance an object travels per unit of time. Formula: speed = distance ÷ time. Example: traveling 60 km in 1 hour is a speed of 60 km/h.',
     'what is velocity':
       'Velocity is speed with a specific direction. Example: "60 km/h heading north" is a velocity. Two cars going the same speed but in opposite directions have different velocities.',
     'what are newtons laws':
-      'Newton\'s three laws of motion: First law — an object at rest stays at rest unless acted on by a force. Second law — force equals mass times acceleration (F = ma). Third law — for every action, there is an equal and opposite reaction.',
+      "Newton's three laws of motion: First law — an object at rest stays at rest unless acted on by a force. Second law — force equals mass times acceleration (F = ma). Third law — for every action, there is an equal and opposite reaction.",
     'what is the periodic table':
       'The periodic table organizes all known chemical elements by their atomic number (number of protons). Elements are arranged in rows (periods) and columns (groups). Elements in the same group share similar chemical properties.',
     'what is a chemical reaction':
@@ -88,7 +86,7 @@ const knowledgeBase = {
     'what is respiration':
       'Cellular respiration is how living cells convert glucose and oxygen into energy (ATP), releasing carbon dioxide and water. The simplified equation: C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + energy.',
     'what is climate change':
-      'Climate change refers to long-term shifts in global temperatures and weather patterns. While some is natural, since the 1800s human activities — especially burning fossil fuels — have been the main driver, trapping heat in the atmosphere.'
+      'Climate change refers to long-term shifts in global temperatures and weather patterns. While some is natural, since the 1800s human activities — especially burning fossil fuels — have been the main driver, trapping heat in the atmosphere.',
   },
 
   // ---- HISTORY (Philippine focus) ----
@@ -130,7 +128,7 @@ const knowledgeBase = {
     'what is the philippines':
       'The Philippines is an archipelago nation in Southeast Asia made up of over 7,600 islands. It has a population of over 110 million and its capital is Manila. It was colonized by Spain for more than 300 years and later by the United States, before gaining full independence on July 4, 1946.',
     'where is the philippines':
-      'The Philippines is located in Southeast Asia, in the western Pacific Ocean. It lies to the south of Taiwan, east of Vietnam, and north of Indonesia. The country is divided into three main island groups: Luzon in the north, Visayas in the center, and Mindanao in the south.'
+      'The Philippines is located in Southeast Asia, in the western Pacific Ocean. It lies to the south of Taiwan, east of Vietnam, and north of Indonesia. The country is divided into three main island groups: Luzon in the north, Visayas in the center, and Mindanao in the south.',
   },
 
   // ---- GENERAL ----
@@ -146,28 +144,54 @@ const knowledgeBase = {
     'what is a hypothesis':
       'A hypothesis is an educated guess or testable prediction about the answer to a question. Example: "Plants grow taller with more sunlight." A good hypothesis can be tested and proven right or wrong.',
     'what is critical thinking':
-      'Critical thinking is the ability to analyze information carefully, question assumptions, and form well-reasoned conclusions. It means not just accepting what you hear, but asking "why?" and evaluating evidence.'
-  }
+      'Critical thinking is the ability to analyze information carefully, question assumptions, and form well-reasoned conclusions. It means not just accepting what you hear, but asking "why?" and evaluating evidence.',
+  },
 };
-
 
 // CONVERSATIONAL: GREETINGS AND GOODBYES
 
 const GREETINGS = new Set([
-  'hi', 'hello', 'hey', 'hiya', 'sup', 'yo',
-  'hi there', 'hey there', 'hello there',
-  'good morning', 'good afternoon', 'good evening', 'good day',
-  'kamusta', 'kumusta', 'kamusta ka', 'kumusta ka'
+  'hi',
+  'hello',
+  'hey',
+  'hiya',
+  'sup',
+  'yo',
+  'hi there',
+  'hey there',
+  'hello there',
+  'good morning',
+  'good afternoon',
+  'good evening',
+  'good day',
+  'kamusta',
+  'kumusta',
+  'kamusta ka',
+  'kumusta ka',
 ]);
 
 const GOODBYES = new Set([
-  'bye', 'goodbye', 'good bye', 'see you', 'see ya',
-  'later', 'take care', 'ingat', 'cya', 'ttyl',
-  'gotta go', 'got to go', 'have to go'
+  'bye',
+  'goodbye',
+  'good bye',
+  'see you',
+  'see ya',
+  'later',
+  'take care',
+  'ingat',
+  'cya',
+  'ttyl',
+  'gotta go',
+  'got to go',
+  'have to go',
 ]);
 
 function detectConversational(text) {
-  const clean = text.toLowerCase().trim().replace(/[!.,?]+$/g, '').trim();
+  const clean = text
+    .toLowerCase()
+    .trim()
+    .replace(/[!.,?]+$/g, '')
+    .trim();
   if (GREETINGS.has(clean)) return 'greeting';
   if (GOODBYES.has(clean)) return 'goodbye';
   return null;
@@ -176,33 +200,30 @@ function detectConversational(text) {
 function getGreetingResponse() {
   const opts = [
     "Hello! I'm BrainBytes, your AI study buddy. Ask me anything about Math, Science, Philippine History, or general topics.",
-    "Hi there! What would you like to learn today? I can help with Math, Science, History, or general questions.",
-    "Hey! Good to see you. What are we studying today? Try asking me a question."
+    'Hi there! What would you like to learn today? I can help with Math, Science, History, or general questions.',
+    'Hey! Good to see you. What are we studying today? Try asking me a question.',
   ];
   return opts[Math.floor(Math.random() * opts.length)];
 }
 
 function getGoodbyeResponse() {
   const opts = [
-    "Goodbye! Keep studying and stay curious.",
-    "See you next time! Good luck with your studies.",
-    "Take care! Come back whenever you need help."
+    'Goodbye! Keep studying and stay curious.',
+    'See you next time! Good luck with your studies.',
+    'Take care! Come back whenever you need help.',
   ];
   return opts[Math.floor(Math.random() * opts.length)];
 }
 
-
 // NORMALIZATION
 
 const normalize = (q) =>
-  q.toLowerCase()
-   .trim()
-   .replace(/[?!.,;:]+/g, ' ')
-   .replace(/\s+/g, ' ')
-   .trim();
-
-
-
+  q
+    .toLowerCase()
+    .trim()
+    .replace(/[?!.,;:]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 // MATH ENGINE
 
@@ -226,21 +247,35 @@ function safeEvaluate(expression) {
   const s = expression;
 
   function parseNumber() {
-    let start = i;
+    const start = i;
     while (i < s.length && /[0-9.]/.test(s[i])) i++;
     return parseFloat(s.slice(start, i));
   }
 
   function parsePrimary() {
-    if (s[i] === '(') { i++; const val = parseExpression(); if (s[i] === ')') i++; return val; }
-    if (s[i] === '-') { i++; return -parsePrimary(); }
-    if (s[i] === '+') { i++; return  parsePrimary(); }
+    if (s[i] === '(') {
+      i++;
+      const val = parseExpression();
+      if (s[i] === ')') i++;
+      return val;
+    }
+    if (s[i] === '-') {
+      i++;
+      return -parsePrimary();
+    }
+    if (s[i] === '+') {
+      i++;
+      return parsePrimary();
+    }
     return parseNumber();
   }
 
   function parseExponent() {
     let left = parsePrimary();
-    while (s[i] === '^') { i++; left = Math.pow(left, parsePrimary()); }
+    while (s[i] === '^') {
+      i++;
+      left = Math.pow(left, parsePrimary());
+    }
     return left;
   }
 
@@ -253,8 +288,7 @@ function safeEvaluate(expression) {
       else if (op === '/') {
         if (right === 0) throw new Error('division by zero');
         left = left / right;
-      }
-      else left = left % right;
+      } else left = left % right;
     }
     return left;
   }
@@ -283,37 +317,37 @@ function tryMath(originalText) {
     const pretty = Number.isInteger(value) ? value : Math.round(value * 10000) / 10000;
     return `${expr.replace(/\*/g, ' x ').replace(/\//g, ' / ').replace(/\+/g, ' + ').replace(/-/g, ' - ')} = ${pretty}`;
   } catch (e) {
-    if (e.message === 'division by zero') return 'You can\'t divide by zero — it\'s mathematically undefined.';
+    if (e.message === 'division by zero')
+      return "You can't divide by zero — it's mathematically undefined.";
     return null;
   }
 }
 
-
 // UNIT CONVERSIONS
 
 const UNIT_FACTORS = {
-  km:    { base: 'length', factor: 1000 },
-  m:     { base: 'length', factor: 1 },
-  cm:    { base: 'length', factor: 0.01 },
-  mm:    { base: 'length', factor: 0.001 },
-  mi:    { base: 'length', factor: 1609.344 },
-  mile:  { base: 'length', factor: 1609.344 },
+  km: { base: 'length', factor: 1000 },
+  m: { base: 'length', factor: 1 },
+  cm: { base: 'length', factor: 0.01 },
+  mm: { base: 'length', factor: 0.001 },
+  mi: { base: 'length', factor: 1609.344 },
+  mile: { base: 'length', factor: 1609.344 },
   miles: { base: 'length', factor: 1609.344 },
-  ft:    { base: 'length', factor: 0.3048 },
-  feet:  { base: 'length', factor: 0.3048 },
-  foot:  { base: 'length', factor: 0.3048 },
-  in:    { base: 'length', factor: 0.0254 },
-  inch:  { base: 'length', factor: 0.0254 },
-  inches:{ base: 'length', factor: 0.0254 },
-  kg:    { base: 'mass', factor: 1000 },
-  g:     { base: 'mass', factor: 1 },
-  mg:    { base: 'mass', factor: 0.001 },
-  lb:    { base: 'mass', factor: 453.592 },
-  lbs:   { base: 'mass', factor: 453.592 },
+  ft: { base: 'length', factor: 0.3048 },
+  feet: { base: 'length', factor: 0.3048 },
+  foot: { base: 'length', factor: 0.3048 },
+  in: { base: 'length', factor: 0.0254 },
+  inch: { base: 'length', factor: 0.0254 },
+  inches: { base: 'length', factor: 0.0254 },
+  kg: { base: 'mass', factor: 1000 },
+  g: { base: 'mass', factor: 1 },
+  mg: { base: 'mass', factor: 0.001 },
+  lb: { base: 'mass', factor: 453.592 },
+  lbs: { base: 'mass', factor: 453.592 },
   pound: { base: 'mass', factor: 453.592 },
-  pounds:{ base: 'mass', factor: 453.592 },
-  oz:    { base: 'mass', factor: 28.3495 },
-  ounce: { base: 'mass', factor: 28.3495 }
+  pounds: { base: 'mass', factor: 453.592 },
+  oz: { base: 'mass', factor: 28.3495 },
+  ounce: { base: 'mass', factor: 28.3495 },
 };
 
 function tryUnitConversion(text) {
@@ -322,8 +356,8 @@ function tryUnitConversion(text) {
   if (!match) return null;
 
   const value = parseFloat(match[1]);
-  const from  = UNIT_FACTORS[match[2]];
-  const to    = UNIT_FACTORS[match[3]];
+  const from = UNIT_FACTORS[match[2]];
+  const to = UNIT_FACTORS[match[3]];
   if (!from || !to || from.base !== to.base) return null;
 
   const result = (value * from.factor) / to.factor;
@@ -335,15 +369,14 @@ function tryTemperature(text) {
   const m = lower.match(/(-?\d+(?:\.\d+)?)\s*°?\s*([cf])\b.*?(?:to|in|into)\s*°?\s*([cf])/);
   if (!m) return null;
   const value = parseFloat(m[1]);
-  const from = m[2], to = m[3];
+  const from = m[2],
+    to = m[3];
   let result;
   if (from === to) result = value;
   else if (from === 'c' && to === 'f') result = (value * 9) / 5 + 32;
   else if (from === 'f' && to === 'c') result = ((value - 32) * 5) / 9;
-  else return null;
   return `${value}°${from.toUpperCase()} = ${Math.round(result * 100) / 100}°${to.toUpperCase()}`;
 }
-
 
 // CONVERSATION MEMORY (follow-ups)
 
@@ -352,7 +385,7 @@ const FOLLOWUP_PATTERNS = [
   /^(another( one| example)?|one more|give me another)$/i,
   /^(why\??|how come\??|huh\??|really\??)$/i,
   /^(thanks?|thank you|salamat|ty)\b/i,
-  /^(ok|okay|got it|i see|sige)\b/i
+  /^(ok|okay|got it|i see|sige)\b/i,
 ];
 
 function detectFollowup(text) {
@@ -379,21 +412,21 @@ function handleFollowup(userText, previousMessages) {
   if (/^(thanks?|thank you|salamat|ty)\b/i.test(lower)) {
     return {
       response: "You're welcome! Want to keep going? Ask me anything else.",
-      category: 'General'
+      category: 'General',
     };
   }
 
   if (/^(ok|okay|got it|i see|sige)\b/i.test(lower)) {
     return {
       response: 'Great! What would you like to explore next?',
-      category: 'General'
+      category: 'General',
     };
   }
 
   if (!lastAI) {
     return {
       response: "I don't have any earlier context yet. Could you ask the full question?",
-      category: 'General'
+      category: 'General',
     };
   }
 
@@ -404,39 +437,37 @@ function handleFollowup(userText, previousMessages) {
 
   return {
     response: `Sure, let's dig deeper on that ${subject} topic. What specific part would you like me to clarify?`,
-    category: subject
+    category: subject,
   };
 }
 
 function getAnotherExample(subject) {
   const examples = {
-    Math: 'Here\'s another: if a pizza is cut into 8 slices and you eat 3, you\'ve eaten 3/8 of the pizza. As a percentage, that\'s 37.5%.',
-    Science: 'Another example: when you breathe out on a cold day, your warm breath meets cold air and the water vapor condenses into tiny droplets — that\'s the condensation step in the water cycle.',
-    History: 'Another example: Apolinario Mabini was called the "Brains of the Revolution." Despite being paralyzed, he served as Aguinaldo\'s top adviser and the Philippines\' first Prime Minister.',
-    General: 'Here\'s a tip: try connecting what you just learned to something in everyday life — that\'s the trick to making it stick.'
+    Math: "Here's another: if a pizza is cut into 8 slices and you eat 3, you've eaten 3/8 of the pizza. As a percentage, that's 37.5%.",
+    Science:
+      "Another example: when you breathe out on a cold day, your warm breath meets cold air and the water vapor condenses into tiny droplets — that's the condensation step in the water cycle.",
+    History:
+      'Another example: Apolinario Mabini was called the "Brains of the Revolution." Despite being paralyzed, he served as Aguinaldo\'s top adviser and the Philippines\' first Prime Minister.',
+    General:
+      "Here's a tip: try connecting what you just learned to something in everyday life — that's the trick to making it stick.",
   };
   return examples[subject] || examples.General;
 }
-
 
 // SENTIMENT-SHAPED OPENINGS
 
 const EMPATHY = {
   Frustrated: [
     'I hear you — this stuff can be genuinely tough. Let me make it simpler. ',
-    'Totally fair to feel that way. Let\'s slow down and break it down. ',
-    'Deep breath — every expert was once stuck on the same thing. '
+    "Totally fair to feel that way. Let's slow down and break it down. ",
+    'Deep breath — every expert was once stuck on the same thing. ',
   ],
   Confused: [
-    'No worries, let\'s untangle this step by step. ',
-    'You\'re not alone — this trips up a lot of students. Here\'s a clearer take: ',
-    'Let\'s go gently. '
+    "No worries, let's untangle this step by step. ",
+    "You're not alone — this trips up a lot of students. Here's a clearer take: ",
+    "Let's go gently. ",
   ],
-  Positive: [
-    'Glad to hear that! ',
-    'Love the energy. ',
-    ''
-  ]
+  Positive: ['Glad to hear that! ', 'Love the energy. ', ''],
 };
 
 function getOpening(sentiment) {
@@ -458,22 +489,29 @@ function refineSentiment(text, baseSentiment) {
   return baseSentiment;
 }
 
-
 // PURE EMOTION DETECTION
 
 function isPureEmotion(text) {
   const stripped = text
     .toLowerCase()
     .replace(/\b(i('m| am| was| feel| felt| am so| am really| am very))\b/gi, '')
-    .replace(/\b(don't|dont|can't|cant|do not)\s+(get|understand|know|do this|figure( it out)?)\b/gi, '')
-    .replace(/\b(confused|stuck|lost|frustrated|tired|stressed|overwhelmed|bored|scared|worried|angry|hate|stupid|awful|difficult|struggling|hopeless|useless|clueless)\b/gi, '')
-    .replace(/\b(help|me|please|this|that|it|is|so|very|really|quite|totally|ugh|with|about|on|of|in|at|for|the|a|an|and|or|just|i)\b/gi, '')
+    .replace(
+      /\b(don't|dont|can't|cant|do not)\s+(get|understand|know|do this|figure( it out)?)\b/gi,
+      ''
+    )
+    .replace(
+      /\b(confused|stuck|lost|frustrated|tired|stressed|overwhelmed|bored|scared|worried|angry|hate|stupid|awful|difficult|struggling|hopeless|useless|clueless)\b/gi,
+      ''
+    )
+    .replace(
+      /\b(help|me|please|this|that|it|is|so|very|really|quite|totally|ugh|with|about|on|of|in|at|for|the|a|an|and|or|just|i)\b/gi,
+      ''
+    )
     .replace(/[?.!,]+/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   return stripped.length < 2;
 }
-
 
 // FALLBACK
 
@@ -482,7 +520,10 @@ function intentFallback(subject, questionType, originalText) {
     .replace(/^(i (am )?(so )?)?(i dont|i do not|i can't|i cant|i am|im|i'm)\s+/i, '')
     .replace(/\b(dont|do not|don't)\s+(get|understand|know)\b/gi, '')
     .replace(/\b(confused|stuck|lost|frustrated|tired|sleepy|help me)\b/gi, '')
-    .replace(/^(what is|whats|what's|who is|who's|define|tell me about|explain|how does|why is|why does|example of|examples of)\s*/i, '')
+    .replace(
+      /^(what is|whats|what's|who is|who's|define|tell me about|explain|how does|why is|why does|example of|examples of)\s*/i,
+      ''
+    )
     .replace(/[?.!]+$/g, '')
     .trim();
 
@@ -502,7 +543,6 @@ function intentFallback(subject, questionType, originalText) {
   return `I don't have information about "${topic}" yet. I cover Math, Science, Philippine History, and general topics — try asking about something specific in those areas.`;
 }
 
-
 // MAIN ENTRY POINT
 
 const generateResponse = async (question, previousMessages = []) => {
@@ -511,21 +551,25 @@ const generateResponse = async (question, previousMessages = []) => {
 
     // Sentiment (always computed first so we can shape the reply)
     const baseSentiment = sentimentService(originalText);
-    const sentiment     = refineSentiment(originalText, baseSentiment);
-    const opening       = getOpening(sentiment);
+    const sentiment = refineSentiment(originalText, baseSentiment);
+    const opening = getOpening(sentiment);
 
     // Conversational
     const conv = detectConversational(originalText);
     if (conv === 'greeting') {
       return {
-        subject: 'General', questionType: 'General', sentiment,
-        response: getGreetingResponse()
+        subject: 'General',
+        questionType: 'General',
+        sentiment,
+        response: getGreetingResponse(),
       };
     }
     if (conv === 'goodbye') {
       return {
-        subject: 'General', questionType: 'General', sentiment,
-        response: getGoodbyeResponse()
+        subject: 'General',
+        questionType: 'General',
+        sentiment,
+        response: getGoodbyeResponse(),
       };
     }
 
@@ -533,10 +577,10 @@ const generateResponse = async (question, previousMessages = []) => {
     if (detectFollowup(originalText)) {
       const fu = handleFollowup(originalText, previousMessages);
       return {
-        subject:      fu.category,
+        subject: fu.category,
         questionType: detectQuestionType(originalText),
         sentiment,
-        response:     opening + fu.response
+        response: opening + fu.response,
       };
     }
 
@@ -544,8 +588,10 @@ const generateResponse = async (question, previousMessages = []) => {
     const mathAnswer = tryMath(originalText);
     if (mathAnswer) {
       return {
-        subject: 'Math', questionType: 'Example', sentiment,
-        response: opening + mathAnswer
+        subject: 'Math',
+        questionType: 'Example',
+        sentiment,
+        response: opening + mathAnswer,
       };
     }
 
@@ -553,15 +599,19 @@ const generateResponse = async (question, previousMessages = []) => {
     const temp = tryTemperature(originalText);
     if (temp) {
       return {
-        subject: 'Science', questionType: 'Example', sentiment,
-        response: opening + temp
+        subject: 'Science',
+        questionType: 'Example',
+        sentiment,
+        response: opening + temp,
       };
     }
     const conv2 = tryUnitConversion(originalText);
     if (conv2) {
       return {
-        subject: 'Math', questionType: 'Example', sentiment,
-        response: opening + conv2
+        subject: 'Math',
+        questionType: 'Example',
+        sentiment,
+        response: opening + conv2,
       };
     }
 
@@ -573,20 +623,21 @@ const generateResponse = async (question, previousMessages = []) => {
           subject: subj,
           questionType: detectQuestionType(originalText),
           sentiment,
-          response: opening + knowledgeBase[subj][normalized]
+          response: opening + knowledgeBase[subj][normalized],
         };
       }
     }
 
     if (isPureEmotion(originalText)) {
-      const invite = (sentiment === 'Confused' || sentiment === 'Frustrated')
-        ? "What topic or question can I help you with?"
-        : "What would you like to learn? Ask me anything about Math, Science, Philippine History, or general topics.";
+      const invite =
+        sentiment === 'Confused' || sentiment === 'Frustrated'
+          ? 'What topic or question can I help you with?'
+          : 'What would you like to learn? Ask me anything about Math, Science, Philippine History, or general topics.';
       return {
         subject: 'General',
         questionType: 'General',
         sentiment,
-        response: opening + invite
+        response: opening + invite,
       };
     }
 
@@ -602,7 +653,7 @@ const generateResponse = async (question, previousMessages = []) => {
           subject,
           questionType,
           sentiment,
-          response: opening + groqResult.text
+          response: opening + groqResult.text,
         };
       }
     } catch (groqError) {
@@ -615,16 +666,15 @@ const generateResponse = async (question, previousMessages = []) => {
       subject,
       questionType,
       sentiment,
-      response: opening + intentFallback(subject, questionType, originalText)
+      response: opening + intentFallback(subject, questionType, originalText),
     };
-
   } catch (error) {
     console.error('AI service error:', error.message);
     return {
       subject: 'General',
       questionType: 'General',
       sentiment: 'Neutral',
-      response: 'Something went wrong while generating a response. Please try again.'
+      response: 'Something went wrong while generating a response. Please try again.',
     };
   }
 };

@@ -10,7 +10,9 @@ let token;
 beforeEach(async () => {
   await clearCollections();
   const res = await request(app).post('/api/auth/register').send({
-    name: 'Alice', email: 'alice@example.com', password: 'password123',
+    name: 'Alice',
+    email: 'alice@example.com',
+    password: 'password123',
   });
   token = res.body.token;
 });

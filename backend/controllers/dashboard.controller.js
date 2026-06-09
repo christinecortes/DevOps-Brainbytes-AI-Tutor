@@ -1,6 +1,5 @@
 const dashboardModel = require('../models/dashboard.model.js');
 
-
 // GET STATS FOR CURRENT USER
 const getStats = async (req, res) => {
   try {
@@ -8,19 +7,17 @@ const getStats = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      ...stats
+      ...stats,
     });
-
   } catch (error) {
     console.error('Get dashboard stats error:', error);
     return res.status(500).json({
       success: false,
-      message: 'Server error'
+      message: 'Server error',
     });
   }
 };
 
-
 module.exports = {
-  getStats
+  getStats,
 };

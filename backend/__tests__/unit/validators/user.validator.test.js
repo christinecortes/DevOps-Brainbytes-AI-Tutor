@@ -21,7 +21,9 @@ describe('updateProfileValidator', () => {
     const result = await validate(updateProfileValidator, { name: 'A' });
     expect(result.isEmpty()).toBe(false);
     expect(result.array()).toEqual(
-      expect.arrayContaining([expect.objectContaining({ msg: 'Name must be at least 2 characters' })])
+      expect.arrayContaining([
+        expect.objectContaining({ msg: 'Name must be at least 2 characters' }),
+      ])
     );
   });
 
@@ -30,13 +32,17 @@ describe('updateProfileValidator', () => {
     const result = await validate(updateProfileValidator, { preferredSubjects: 'Math' });
     expect(result.isEmpty()).toBe(false);
     expect(result.array()).toEqual(
-      expect.arrayContaining([expect.objectContaining({ msg: 'Preferred subjects must be an array' })])
+      expect.arrayContaining([
+        expect.objectContaining({ msg: 'Preferred subjects must be an array' }),
+      ])
     );
   });
 
   // A valid array of subjects should pass
   it('passes when preferredSubjects is a valid array', async () => {
-    const result = await validate(updateProfileValidator, { preferredSubjects: ['Math', 'Science'] });
+    const result = await validate(updateProfileValidator, {
+      preferredSubjects: ['Math', 'Science'],
+    });
     expect(result.isEmpty()).toBe(true);
   });
 

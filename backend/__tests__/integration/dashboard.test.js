@@ -10,7 +10,9 @@ let token;
 beforeEach(async () => {
   await clearCollections();
   const res = await request(app).post('/api/auth/register').send({
-    name: 'Alice', email: 'alice@example.com', password: 'password123',
+    name: 'Alice',
+    email: 'alice@example.com',
+    password: 'password123',
   });
   token = res.body.token;
 });
@@ -100,7 +102,7 @@ describe('GET /api/dashboard/stats', () => {
   });
 
   // Today's message increments the last weekly bucket count
-  it('increments today\'s weekly bucket count after sending a message', async () => {
+  it("increments today's weekly bucket count after sending a message", async () => {
     await request(app)
       .post('/api/chat/send')
       .set('Authorization', `Bearer ${token}`)
@@ -121,7 +123,7 @@ describe('GET /api/dashboard/stats', () => {
   });
 
   // Stats are scoped to the requesting user only
-  it('returns only the requesting user\'s stats, not data from other users', async () => {
+  it("returns only the requesting user's stats, not data from other users", async () => {
     // Alice sends a message
     await request(app)
       .post('/api/chat/send')
@@ -130,7 +132,9 @@ describe('GET /api/dashboard/stats', () => {
 
     // Bob registers and checks his own stats
     const bob = await request(app).post('/api/auth/register').send({
-      name: 'Bob', email: 'bob@example.com', password: 'password123',
+      name: 'Bob',
+      email: 'bob@example.com',
+      password: 'password123',
     });
 
     const res = await request(app)

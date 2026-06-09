@@ -1,22 +1,24 @@
 /**
  * This is not a Mongoose schema. It's a data-access layer that
  * computes dashboard statistics by querying the Message and Session
- * collections, all scoped to a single user. Putting it in its own file 
- * keeps the controller thin and makes the aggregation logic easy to 
+ * collections, all scoped to a single user. Putting it in its own file
+ * keeps the controller thin and makes the aggregation logic easy to
  * test in isolation.
  */
 
 const Message = require('./message.model.js');
 const Session = require('./session.model.js');
 
-const IDLE_THRESHOLD_MIN = 5;   // gaps longer than this don't count
+const IDLE_THRESHOLD_MIN = 5; // gaps longer than this don't count
 const SINGLE_MESSAGE_MIN = 0.5; // a lone message counts as 30 seconds
 
 function dayKey(d) {
   const dt = new Date(d);
   return (
-    dt.getUTCFullYear() + '-' +
-    String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' +
+    dt.getUTCFullYear() +
+    '-' +
+    String(dt.getUTCMonth() + 1).padStart(2, '0') +
+    '-' +
     String(dt.getUTCDate()).padStart(2, '0')
   );
 }
@@ -30,7 +32,7 @@ function buildWeekBuckets() {
     buckets.push({
       key: dayKey(d),
       label: d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }),
-      count: 0
+      count: 0,
     });
   }
   return buckets;
@@ -42,7 +44,7 @@ function computeMinutes(userMsgs, filterDayKey) {
 
   // Filter first if a specific day requested
   const list = filterDayKey
-    ? userMsgs.filter(m => dayKey(m.createdAt) === filterDayKey)
+    ? userMsgs.filter((m) => dayKey(m.createdAt) === filterDayKey)
     : userMsgs;
 
   if (list.length === 0) return 0;
@@ -67,7 +69,7 @@ function computeMinutes(userMsgs, filterDayKey) {
 // Calculate consecutive-day streak ending today (UTC)
 function computeStreak(userMsgs) {
   if (!userMsgs.length) return 0;
-  const activeDays = new Set(userMsgs.map(m => dayKey(m.createdAt)));
+  const activeDays = new Set(userMsgs.map((m) => dayKey(m.createdAt)));
 
   let streak = 0;
   const cursor = new Date();
@@ -78,20 +80,17 @@ function computeStreak(userMsgs) {
   return streak;
 }
 
-
 // GET STATS FOR USER
 const getStatsForUser = async (userId) => {
   // Fetch this user's messages (sorted oldest to newest)
-  const messages = await Message.find({ userId })
-    .sort({ createdAt: 1 })
-    .lean();
+  const messages = await Message.find({ userId }).sort({ createdAt: 1 }).lean();
 
   // Count sessions for this user
   const sessionCount = await Session.countDocuments({ userId });
 
   // Split into user vs. ai messages
-  const userMsgs = messages.filter(m => m.sender === 'user');
-  const aiMsgs   = messages.filter(m => m.sender === 'ai');
+  const userMsgs = messages.filter((m) => m.sender === 'user');
+  const aiMsgs = messages.filter((m) => m.sender === 'ai');
 
   // Subject distribution (from AI replies, where the category is set)
   const subjectCounts = {};
@@ -102,7 +101,7 @@ const getStatsForUser = async (userId) => {
 
   // Favorite subject
   let favoriteSubject = 'None yet';
-  let favoriteCount   = 0;
+  let favoriteCount = 0;
   for (const [sub, cnt] of Object.entries(subjectCounts)) {
     if (cnt > favoriteCount) {
       favoriteSubject = sub;
@@ -121,7 +120,7 @@ const getStatsForUser = async (userId) => {
   const weekly = buildWeekBuckets();
   for (const m of userMsgs) {
     const k = dayKey(m.createdAt);
-    const b = weekly.find(x => x.key === k);
+    const b = weekly.find((x) => x.key === k);
     if (b) b.count += 1;
   }
 
@@ -142,17 +141,16 @@ const getStatsForUser = async (userId) => {
       streak,
       topicsExplored: Object.keys(subjectCounts).length,
       minutesStudiedToday,
-      minutesStudiedTotal
+      minutesStudiedTotal,
     },
     weekly,
     subjectCounts,
-    sentimentCounts
+    sentimentCounts,
   };
 };
-
 
 module.exports = {
   getStatsForUser,
   // Exposed for unit tests
-  _internals: { computeMinutes, computeStreak, dayKey }
+  _internals: { computeMinutes, computeStreak, dayKey },
 };
