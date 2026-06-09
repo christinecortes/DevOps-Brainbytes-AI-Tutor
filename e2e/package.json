@@ -1,13 +1,15 @@
 {
   "name": "brainbytes-e2e",
   "version": "1.0.0",
-  "description": "End-to-end tests for BrainBytes using Puppeteer",
+  "description": "End-to-end tests for BrainBytes using Playwright",
   "scripts": {
-    "test": "jest"
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:report": "playwright show-report playwright-report"
   },
   "devDependencies": {
-    "jest": "^29.0.0",
-    "node-fetch": "^2.7.0",
-    "puppeteer": "^22.0.0"
+    "@playwright/test": "^1.44.0",
+    "node-fetch": "^2.7.0"
   }
 }
