@@ -54,7 +54,7 @@ function SignedInHome({ user, prefs }) {
       </section>
 
       <section className="card">
-        <h3>Today's tip 💡</h3>
+        <h3>Today&apos;s tip 💡</h3>
         <p style={{ margin: 0, color: '#4b5563', lineHeight: 1.6 }}>
           A 25-minute focused study burst followed by a 5-minute break (the Pomodoro Technique)
           is more effective than hours of distracted reading. Try one round before your next quiz!
@@ -75,7 +75,7 @@ function SignedOutHome() {
           History. No judgment, no pressure — just ask.
         </p>
         <div className="hero-actions-wrap">
-          <Link href="/register"><a className="btn">Get started — it's free</a></Link>
+          <Link href="/register"><a className="btn">Get started — it&apos;s free</a></Link>
           <Link href="/login"><a className="btn btn-secondary">I already have an account</a></Link>
         </div>
       </section>

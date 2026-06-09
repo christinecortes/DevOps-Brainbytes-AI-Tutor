@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { dashboardApi, loadAuth, loadPrefs } from '../lib/api';
+import { dashboardApi, loadPrefs } from '../lib/api';
 import useRequireAuth from '../lib/useRequireAuth';
 
 export default function DashboardPage() {
@@ -38,15 +38,15 @@ export default function DashboardPage() {
     <div>
       <h1 className="page-title">Dashboard</h1>
       <p className="page-subtitle">
-        Here's how your learning is going{user && user.name ? ', ' + user.name : ''}.
+        Here&apos;s how your learning is going{user && user.name ? ', ' + user.name : ''}.
       </p>
 
       {/* ===== Today's goal ===== */}
       <div className="card" style={{ marginBottom: 18 }}>
-        <h3>&#127919; Today's goal</h3>
+        <h3>&#127919; Today&apos;s goal</h3>
         {prefs.studyGoals && (
           <p style={{ color: '#4b5563', fontStyle: 'italic', margin: '0 0 12px 0' }}>
-            "{prefs.studyGoals}"
+            &ldquo;{prefs.studyGoals}&rdquo;
           </p>
         )}
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
@@ -114,7 +114,7 @@ export default function DashboardPage() {
           <h3>&#129517; Subject breakdown</h3>
           {Object.keys(subjectCounts).length === 0 ? (
             <p style={{ color: '#6b7280', fontSize: 14, margin: 0 }}>
-              Ask a few questions and they'll be sorted by subject here.
+              Ask a few questions and they&apos;ll be sorted by subject here.
             </p>
           ) : (
             <SubjectBars counts={subjectCounts} />
@@ -134,7 +134,7 @@ export default function DashboardPage() {
           </div>
           {((sentimentCounts.Confused || 0) > 2 || (sentimentCounts.Frustrated || 0) > 1) && (
             <p style={{ marginTop: 12, color: '#6b7280', fontSize: 14 }}>
-              Looks like you've hit some tough spots recently — totally normal!
+              Looks like you&apos;ve hit some tough spots recently — totally normal!
               Try breaking the hard question into smaller pieces, or take a short break.
             </p>
           )}
@@ -147,7 +147,7 @@ export default function DashboardPage() {
 /* ================================================================
  *  Insight rules — pick the most relevant message from a small pool
  * ============================================================== */
-function buildInsight({ kpis, weekly, sentimentCounts, prefs }) {
+function buildInsight({ kpis, weekly, sentimentCounts, prefs: _prefs }) {
   if (kpis.totalQuestions === 0) {
     return "You haven't asked any questions yet. Head over to the Chat page and try one!";
   }

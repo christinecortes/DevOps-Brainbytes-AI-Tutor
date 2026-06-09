@@ -60,7 +60,6 @@ export default function ChatPage() {
       setSessions(list);
       return list;
     } catch (e) {
-      console.error('Failed to load sessions:', e);
       return [];
     }
   }, []);
@@ -88,8 +87,7 @@ export default function ChatPage() {
     setMessages([]);
     chatApi.history(activeId, 1, 200)
       .then(res => setMessages(res.data || []))
-      .catch(err => {
-        console.error('Failed to load history:', err);
+      .catch(_err => {
         setActiveId(null);
         localStorage.removeItem(ACTIVE_KEY);
       })
@@ -216,7 +214,7 @@ export default function ChatPage() {
     try {
       await chatApi.renameSession(sessionId, newTitle);
     } catch (err) {
-      console.error('Could not save session title:', err);
+      // rename failed silently — optimistic update already applied
     }
   }
 
@@ -245,7 +243,7 @@ export default function ChatPage() {
     try {
       await chatApi.renameSession(activeId, newTitle);
     } catch (err) {
-      console.error('Could not save session title:', err);
+      // rename failed silently — optimistic update already applied
     }
   }
 
@@ -375,8 +373,8 @@ export default function ChatPage() {
               <div style={{ fontSize: 44, marginBottom: 8 }}>&#128172;</div>
               <h3 style={{ margin: '0 0 6px' }}>Start chatting</h3>
               <p style={{ color: '#6b7280', maxWidth: 340, margin: '0 auto' }}>
-                Type a question below. Try <em>"Who is Jose Rizal?"</em>,{' '}
-                <em>"what is 5 + 10?"</em>, or <em>"convert 10 km to miles"</em>.
+                Type a question below. Try <em>&ldquo;Who is Jose Rizal?&rdquo;</em>,{' '}
+                <em>&ldquo;what is 5 + 10?&rdquo;</em>, or <em>&ldquo;convert 10 km to miles&rdquo;</em>.
               </p>
             </div>
           ) : messages.length === 0 ? (

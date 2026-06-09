@@ -17,8 +17,6 @@ import {
 import useRequireAuth from '../lib/useRequireAuth';
 
 const AVATAR_CHOICES = ['🦊', '🐱', '🐼', '🐧', '🦉', '🐨', '🦁', '🐯', '🐸', '🦄', '🐙'];
-const GRADE_LEVELS   = ['Grade School', 'Junior High', 'Senior High', 'College', 'Self-learner'];
-const SUBJECTS       = ['Math', 'Science', 'History', 'General'];
 const MINUTE_GOALS   = [15, 30, 45, 60, 90];
 
 export default function ProfilePage() {
@@ -67,12 +65,6 @@ export default function ProfilePage() {
     })();
   }, [ready]);
 
-  function toggleSubject(s) {
-    setPS(prev =>
-      prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]
-    );
-  }
-
   async function handleSave(e) {
     e.preventDefault();
     setSaving(true);
@@ -84,7 +76,7 @@ export default function ProfilePage() {
       savePrefs({ avatarEmoji, gradeLevel, dailyMinutesGoal, studyGoals });
 
       // Update the cached user (for navbar greeting, etc.)
-      const { token, user } = loadAuth();
+      const { user } = loadAuth();
       if (user) {
         const merged = { ...user, name, preferredSubjects };
         localStorage.setItem('bb_user', JSON.stringify(merged));
@@ -224,7 +216,7 @@ export default function ProfilePage() {
               style={{ background: '#f9fafb', color: '#6b7280' }}
             />
             <span className="label-hint" style={{ marginTop: 6 }}>
-              Your sign-in email can't be modified.
+              Your sign-in email can&apos;t be modified.
             </span>
           </div>
         </div>

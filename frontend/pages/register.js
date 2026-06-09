@@ -3,22 +3,14 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { authApi } from '../lib/api';
 
-const SUBJECTS = ['Math', 'Science', 'History', 'General'];
-
 export default function RegisterPage() {
   const router = useRouter();
   const [name, setName]         = useState('');
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
-  const [subjects, setSubjects] = useState([]);
+  const subjects = [];
   const [error, setError]       = useState('');
   const [loading, setLoading]   = useState(false);
-
-  function toggleSubject(s) {
-    setSubjects(prev =>
-      prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]
-    );
-  }
 
   async function handleSubmit(e) {
     e.preventDefault();

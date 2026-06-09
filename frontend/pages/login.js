@@ -76,7 +76,7 @@ export default function LoginPage() {
         </form>
 
         <p className="auth-footer">
-          Don't have an account yet?{' '}
+          Don&apos;t have an account yet?{' '}
           <Link href="/register"><a>Create one</a></Link>
         </p>
       </div>
