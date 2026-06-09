@@ -204,9 +204,9 @@ The app will be available at [http://localhost:3000](http://localhost:3000) (fro
 
 **Standard git workflow:**
 ```bash
-# 1. Always start from an up-to-date main branch
-git checkout main
-git pull origin main
+# 1. Always start from an up-to-date development branch
+git checkout development
+git pull origin development
 
 # 2. Create a new branch for your work
 git checkout -b feature/your-feature-name
@@ -215,30 +215,64 @@ git checkout -b feature/your-feature-name
 git add backend/routes/chat.route.js frontend/pages/chat.js
 git commit -m "feat: add session rename endpoint"
 
-# 4. Push and open a pull request
+# 4. Push and open a pull request into development
 git push origin feature/your-feature-name
 ```
+
+> Merge into `development` first. Once tested in staging, `development` is merged into `main` to promote to production.
 
 ---
 
 ### Branching Strategy
 
-| Branch | Purpose |
-|---|---|
-| `main` | Production-ready code |
-| `feature/short-description` | New features |
-| `fix/short-description` | Bug fixes |
-| `test/short-description` | Test additions or fixes |
+The project uses a two-branch promotion model:
 
-**Commit message format:**
+```
+feature/*   ──►   development   ──►   main
+                       │                │
+                    staging         production
+```
 
-| Prefix | When to use |
-|---|---|
-| `feat:` | New feature |
-| `fix:` | Bug fix |
-| `test:` | Adding or fixing tests |
-| `chore:` | Config, dependencies, tooling |
-| `docs:` | Documentation only |
+| Branch | Purpose | Deploys to |
+|---|---|---|
+| `main` | Stable, production-ready code. Merge into here only from `development`. | Production |
+| `development` | Active integration branch. All feature branches merge here first. | Staging |
+| `feature/short-description` | New functionality. Branch from `development`, merge back to `development`. | — |
+| `fix/short-description` | Bug fixes. Branch from `development`, merge back to `development`. | — |
+| `chore/short-description` | CI config, dependencies, tooling. Branch from `development`. | — |
+
+**Rules:**
+- Never commit directly to `main`
+- Feature branches always target `development`, not `main`
+- `main` only receives merges from `development` when staging is verified
+
+---
+
+### Commit Message Format
+
+Follows [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<optional scope>): <short description>
+```
+
+| Type | When to use | Example |
+|---|---|---|
+| `feat` | New feature or user-facing functionality | `feat: add session rename endpoint` |
+| `fix` | Bug fix | `fix: handle missing GROQ_API_KEY gracefully` |
+| `ci` | CI/CD pipeline changes | `ci: add Node.js matrix strategy to test job` |
+| `chore` | Config, dependencies, tooling, maintenance | `chore: update ESLint rules for no-var` |
+| `docs` | Documentation only | `docs: update branching strategy in README` |
+| `test` | Adding or updating tests | `test: add frontend unit tests for login page` |
+| `refactor` | Code restructuring with no behavior change | `refactor: extract auth logic into middleware` |
+| `style` | Formatting and linting fixes, no logic change | `style: fix Prettier formatting in chat.js` |
+
+**Scope** is optional but useful when the change is limited to one area:
+```bash
+feat(auth): add JWT refresh tokens
+fix(chat): prevent duplicate messages on reconnect
+ci(test): increase matrix to Node 18, 20, 22
+```
 
 ---
 
@@ -258,11 +292,19 @@ cd backend
 npm test -- --testPathPatterns=integration
 ```
 
-**End-to-End tests (E2E)** — drive a real browser through the full application using Puppeteer. The app must be running before executing these:
+**End-to-End tests (E2E)** — drive a real Chromium browser through the full application using Playwright. The app must be running before executing these:
 ```bash
 cd e2e
 npm install
-npm test
+npx playwright install chromium
+APP_URL=http://localhost:8080 API_URL=http://localhost:3001 npm test
+```
+
+Useful E2E scripts:
+```bash
+npm run test:headed   # run with a visible browser window
+npm run test:debug    # step through tests interactively
+npm run test:report   # open the last HTML report
 ```
 
 E2E tests cover: landing page, login flow, chat interactions, and chat history.
