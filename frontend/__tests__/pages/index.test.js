@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import Home from '../../pages/index';
 
 jest.mock('../../lib/api', () => ({
-  loadAuth:  jest.fn(() => ({ user: null })),
+  loadAuth: jest.fn(() => ({ user: null })),
   loadPrefs: jest.fn(() => ({ avatarEmoji: '🦊' })),
 }));
 

@@ -90,7 +90,9 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText(/email/i), 'test@test.com');
     await user.type(screen.getByLabelText(/password/i), 'password123');
     await user.click(screen.getByRole('button', { name: /log in/i }));
-    await waitFor(() => expect(screen.getByText(/could not reach the server/i)).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText(/could not reach the server/i)).toBeInTheDocument()
+    );
   });
 
   // Login with ?next=%2Fchat redirects to the encoded path after success

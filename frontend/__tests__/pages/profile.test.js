@@ -1,4 +1,4 @@
-// Tests the ProfilePage: loading, data display, save flow, 
+// Tests the ProfilePage: loading, data display, save flow,
 // error handling, avatar picker, and logout.
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -7,11 +7,16 @@ import ProfilePage from '../../pages/profile';
 jest.mock('../../lib/useRequireAuth', () => jest.fn(() => ({ ready: true, user: null })));
 
 jest.mock('../../lib/api', () => ({
-  userApi:   { getProfile: jest.fn(), updateProfile: jest.fn() },
-  authApi:   { logout: jest.fn() },
-  loadPrefs: jest.fn(() => ({ avatarEmoji: '🦊', gradeLevel: 'College', dailyMinutesGoal: 30, studyGoals: '' })),
+  userApi: { getProfile: jest.fn(), updateProfile: jest.fn() },
+  authApi: { logout: jest.fn() },
+  loadPrefs: jest.fn(() => ({
+    avatarEmoji: '🦊',
+    gradeLevel: 'College',
+    dailyMinutesGoal: 30,
+    studyGoals: '',
+  })),
   savePrefs: jest.fn(),
-  loadAuth:  jest.fn(() => ({ token: 'tok', user: { name: 'Test User', _id: 'u1' } })),
+  loadAuth: jest.fn(() => ({ token: 'tok', user: { name: 'Test User', _id: 'u1' } })),
 }));
 
 const { userApi, authApi } = require('../../lib/api');
@@ -82,9 +87,7 @@ describe('ProfilePage — save flow', () => {
     await screen.findByRole('button', { name: /save preferences/i });
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /save preferences/i }));
-    await waitFor(() =>
-      expect(screen.getByText(/saved/i)).toBeInTheDocument()
-    );
+    await waitFor(() => expect(screen.getByText(/saved/i)).toBeInTheDocument());
   });
 
   // Server error message is shown in the error banner on save failure
@@ -96,9 +99,7 @@ describe('ProfilePage — save flow', () => {
     await screen.findByRole('button', { name: /save preferences/i });
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /save preferences/i }));
-    await waitFor(() =>
-      expect(screen.getByText('Display name is too short')).toBeInTheDocument()
-    );
+    await waitFor(() => expect(screen.getByText('Display name is too short')).toBeInTheDocument());
   });
 
   // Generic fallback is shown when the save error has no response body

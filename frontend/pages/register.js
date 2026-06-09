@@ -5,12 +5,12 @@ import { authApi } from '../lib/api';
 
 export default function RegisterPage() {
   const router = useRouter();
-  const [name, setName]         = useState('');
-  const [email, setEmail]       = useState('');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const subjects = [];
-  const [error, setError]       = useState('');
-  const [loading, setLoading]   = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -29,7 +29,7 @@ export default function RegisterPage() {
       }
     } catch (err) {
       const data = err.response?.data;
-      const msg  = data?.errors?.[0]?.msg || data?.message || 'Could not reach the server.';
+      const msg = data?.errors?.[0]?.msg || data?.message || 'Could not reach the server.';
       setError(msg);
     } finally {
       setLoading(false);
@@ -46,7 +46,9 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit}>
           <div className="form-row">
-            <label className="label" htmlFor="name">Your name</label>
+            <label className="label" htmlFor="name">
+              Your name
+            </label>
             <input
               id="name"
               className="input"
@@ -60,7 +62,9 @@ export default function RegisterPage() {
           </div>
 
           <div className="form-row">
-            <label className="label" htmlFor="email">Email</label>
+            <label className="label" htmlFor="email">
+              Email
+            </label>
             <input
               id="email"
               className="input"
@@ -73,7 +77,9 @@ export default function RegisterPage() {
           </div>
 
           <div className="form-row">
-            <label className="label" htmlFor="password">Password</label>
+            <label className="label" htmlFor="password">
+              Password
+            </label>
             <input
               id="password"
               className="input"
@@ -103,19 +109,16 @@ export default function RegisterPage() {
             </div>
           </div> */}
 
-          <button
-            type="submit"
-            className="btn"
-            style={{ width: '100%' }}
-            disabled={loading}
-          >
+          <button type="submit" className="btn" style={{ width: '100%' }} disabled={loading}>
             {loading ? 'Creating account…' : 'Create account'}
           </button>
         </form>
 
         <p className="auth-footer">
           Already have an account?{' '}
-          <Link href="/login"><a>Log in</a></Link>
+          <Link href="/login">
+            <a>Log in</a>
+          </Link>
         </p>
       </div>
     </div>

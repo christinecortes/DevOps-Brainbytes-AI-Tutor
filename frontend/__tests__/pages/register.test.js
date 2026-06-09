@@ -100,7 +100,9 @@ describe('RegisterPage', () => {
     await user.type(screen.getByLabelText(/email/i), 'test@test.com');
     await user.type(screen.getByLabelText(/password/i), 'password123');
     await user.click(screen.getByRole('button', { name: /create account/i }));
-    await waitFor(() => expect(screen.getByText(/could not reach the server/i)).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText(/could not reach the server/i)).toBeInTheDocument()
+    );
   });
 
   // Successful registration redirects to the home page

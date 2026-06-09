@@ -11,28 +11,26 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-import {
-  userApi, authApi, loadPrefs, savePrefs, loadAuth
-} from '../lib/api';
+import { userApi, authApi, loadPrefs, savePrefs, loadAuth } from '../lib/api';
 import useRequireAuth from '../lib/useRequireAuth';
 
 const AVATAR_CHOICES = ['🦊', '🐱', '🐼', '🐧', '🦉', '🐨', '🦁', '🐯', '🐸', '🦄', '🐙'];
-const MINUTE_GOALS   = [15, 30, 45, 60, 90];
+const MINUTE_GOALS = [15, 30, 45, 60, 90];
 
 export default function ProfilePage() {
   const { ready } = useRequireAuth();
   const router = useRouter();
 
-  const [name, setName]               = useState('');
-  const [email, setEmail]             = useState('');
-  const [preferredSubjects, setPS]    = useState([]);
-  const [avatarEmoji, setAvatar]      = useState('🦊');
-  const [gradeLevel, setGrade]        = useState('College');
-  const [dailyMinutesGoal, setMins]   = useState(30);
-  const [studyGoals, setStudyGoals]   = useState('');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [preferredSubjects, setPS] = useState([]);
+  const [avatarEmoji, setAvatar] = useState('🦊');
+  const [gradeLevel, setGrade] = useState('College');
+  const [dailyMinutesGoal, setMins] = useState(30);
+  const [studyGoals, setStudyGoals] = useState('');
 
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving]   = useState(false);
+  const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -46,9 +44,9 @@ export default function ProfilePage() {
         setEmail(user.email || '');
         setPS(user.preferredSubjects || []);
 
-        const avatar = user.avatarEmoji      || '🦊';
-        const mins   = user.dailyMinutesGoal ?? 30;
-        const goals  = user.studyGoals       || '';
+        const avatar = user.avatarEmoji || '🦊';
+        const mins = user.dailyMinutesGoal ?? 30;
+        const goals = user.studyGoals || '';
         setAvatar(avatar);
         setMins(mins);
         setStudyGoals(goals);
@@ -56,7 +54,12 @@ export default function ProfilePage() {
         const prefs = loadPrefs();
         setGrade(prefs.gradeLevel);
 
-        savePrefs({ avatarEmoji: avatar, gradeLevel: prefs.gradeLevel, dailyMinutesGoal: mins, studyGoals: goals });
+        savePrefs({
+          avatarEmoji: avatar,
+          gradeLevel: prefs.gradeLevel,
+          dailyMinutesGoal: mins,
+          studyGoals: goals,
+        });
       } catch (err) {
         setErrorMsg('Could not load your profile. Please refresh.');
       } finally {
@@ -70,8 +73,13 @@ export default function ProfilePage() {
     setSaving(true);
     setErrorMsg('');
     try {
-      
-      await userApi.updateProfile({ name, preferredSubjects, avatarEmoji, dailyMinutesGoal, studyGoals });
+      await userApi.updateProfile({
+        name,
+        preferredSubjects,
+        avatarEmoji,
+        dailyMinutesGoal,
+        studyGoals,
+      });
 
       savePrefs({ avatarEmoji, gradeLevel, dailyMinutesGoal, studyGoals });
 
@@ -110,20 +118,16 @@ export default function ProfilePage() {
     <div>
       <h1 className="page-title">Your preferences</h1>
       <p className="page-subtitle">
-        Make BrainBytes feel like yours. These settings shape your dashboard, greetings, and recommendations.
+        Make BrainBytes feel like yours. These settings shape your dashboard, greetings, and
+        recommendations.
       </p>
 
       {savedAt && (
-        <div className="banner banner-success">
-          ✅ Saved! Your preferences are up to date.
-        </div>
+        <div className="banner banner-success">✅ Saved! Your preferences are up to date.</div>
       )}
-      {errorMsg && (
-        <div className="banner banner-danger">{errorMsg}</div>
-      )}
+      {errorMsg && <div className="banner banner-danger">{errorMsg}</div>}
 
       <form onSubmit={handleSave}>
-
         <div className="card">
           <h3>Identity</h3>
 
@@ -132,7 +136,9 @@ export default function ProfilePage() {
             <div style={styles.avatarBig}>{avatarEmoji}</div>
             <div style={{ flex: 1 }}>
               <div className="form-row">
-                <label className="label" htmlFor="name">Display name</label>
+                <label className="label" htmlFor="name">
+                  Display name
+                </label>
                 <input
                   id="name"
                   className="input"
@@ -147,10 +153,12 @@ export default function ProfilePage() {
           </div>
 
           {/* Avatar emoji picker */}
-          <label className="label" style={{ marginTop: 6 }}>Choose your avatar</label>
+          <label className="label" style={{ marginTop: 6 }}>
+            Choose your avatar
+          </label>
           <span className="label-hint">Pick whatever fits your vibe.</span>
           <div style={styles.avatarGrid}>
-            {AVATAR_CHOICES.map(e => (
+            {AVATAR_CHOICES.map((e) => (
               <button
                 key={e}
                 type="button"
@@ -173,7 +181,7 @@ export default function ProfilePage() {
             <label className="label">Daily study target</label>
             <span className="label-hint">A bite-sized goal you can actually hit.</span>
             <div className="chip-group">
-              {MINUTE_GOALS.map(m => (
+              {MINUTE_GOALS.map((m) => (
                 <button
                   key={m}
                   type="button"
@@ -187,8 +195,12 @@ export default function ProfilePage() {
           </div>
 
           <div className="form-row">
-            <label className="label" htmlFor="goals">What do you want to achieve?</label>
-            <span className="label-hint">A short note to yourself. Shows up on your dashboard.</span>
+            <label className="label" htmlFor="goals">
+              What do you want to achieve?
+            </label>
+            <span className="label-hint">
+              A short note to yourself. Shows up on your dashboard.
+            </span>
             <textarea
               id="goals"
               className="textarea"
@@ -229,11 +241,22 @@ export default function ProfilePage() {
             disabled={saving}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
           >
-            {saving ? 'Saving…' : (
+            {saving ? (
+              'Saving…'
+            ) : (
               <>
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                  fill="none" stroke="currentColor" strokeWidth="2.2"
-                  strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ flexShrink: 0 }}
+                >
                   <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
                   <polyline points="17 21 17 13 7 13 7 21" />
                   <polyline points="7 3 7 8 15 8" />
@@ -252,9 +275,18 @@ export default function ProfilePage() {
           Logging out will sign you out of BrainBytes on this device.
         </p>
         <button onClick={handleLogout} className="btn btn-danger" style={styles.logoutBtn}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-            fill="none" stroke="currentColor" strokeWidth="2.2"
-            strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ flexShrink: 0 }}
+          >
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
             <polyline points="16 17 21 12 16 7" />
             <line x1="21" y1="12" x2="9" y2="12" />
@@ -262,8 +294,6 @@ export default function ProfilePage() {
           Log out
         </button>
       </div>
-
-
     </div>
   );
 }
@@ -273,23 +303,24 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: 18,
-    marginBottom: 14
+    marginBottom: 14,
   },
   avatarBig: {
-    width: 84, height: 84,
+    width: 84,
+    height: 84,
     fontSize: 44,
     background: '#eef2ff',
     borderRadius: '50%',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    flexShrink: 0
+    flexShrink: 0,
   },
   avatarGrid: {
     display: 'flex',
     flexWrap: 'wrap',
     gap: 8,
-    marginTop: 4
+    marginTop: 4,
   },
   avatarChip: {
     fontSize: 26,
@@ -297,14 +328,14 @@ const styles = {
     height: 56,
     padding: 0,
     borderRadius: 12,
-    justifyContent: 'center'
+    justifyContent: 'center',
   },
   logoutBtn: {
     display: 'inline-flex',
     alignItems: 'center',
     gap: 8,
     fontSize: 15,
-    padding: '10px 22px'
+    padding: '10px 22px',
   },
   saveBar: {
     position: 'sticky',
@@ -316,6 +347,6 @@ const styles = {
     boxShadow: '0 -2px 8px rgba(17, 24, 39, 0.04)',
     display: 'flex',
     justifyContent: 'flex-end',
-    margin: '8px 0 0 0'
-  }
+    margin: '8px 0 0 0',
+  },
 };

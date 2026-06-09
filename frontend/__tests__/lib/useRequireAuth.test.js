@@ -33,9 +33,7 @@ describe('useRequireAuth', () => {
   // Unauthenticated visitor is sent to /login with the original path encoded as the next param
   it('redirects to /login?next=<encoded-path> when there is no token', async () => {
     render(<AuthTest />);
-    await waitFor(() =>
-      expect(mockReplace).toHaveBeenCalledWith('/login?next=%2Fdashboard')
-    );
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/login?next=%2Fdashboard'));
     expect(screen.getByTestId('ready')).toHaveTextContent('false');
   });
 
@@ -43,9 +41,7 @@ describe('useRequireAuth', () => {
   it('returns ready: true and the user when a valid token is present', async () => {
     loadAuth.mockReturnValue({ token: 'tok', user: { name: 'Maria', email: 'maria@test.com' } });
     render(<AuthTest />);
-    await waitFor(() =>
-      expect(screen.getByTestId('ready')).toHaveTextContent('true')
-    );
+    await waitFor(() => expect(screen.getByTestId('ready')).toHaveTextContent('true'));
     expect(screen.getByTestId('user')).toHaveTextContent('Maria');
     expect(mockReplace).not.toHaveBeenCalled();
   });

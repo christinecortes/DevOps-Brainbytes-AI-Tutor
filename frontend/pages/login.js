@@ -5,10 +5,10 @@ import { authApi } from '../lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail]       = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError]       = useState('');
-  const [loading, setLoading]   = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -40,7 +40,9 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit}>
           <div className="form-row">
-            <label className="label" htmlFor="email">Email</label>
+            <label className="label" htmlFor="email">
+              Email
+            </label>
             <input
               id="email"
               className="input"
@@ -53,7 +55,9 @@ export default function LoginPage() {
           </div>
 
           <div className="form-row">
-            <label className="label" htmlFor="password">Password</label>
+            <label className="label" htmlFor="password">
+              Password
+            </label>
             <input
               id="password"
               className="input"
@@ -65,19 +69,16 @@ export default function LoginPage() {
             />
           </div>
 
-          <button
-            type="submit"
-            className="btn"
-            style={{ width: '100%' }}
-            disabled={loading}
-          >
+          <button type="submit" className="btn" style={{ width: '100%' }} disabled={loading}>
             {loading ? 'Logging in…' : 'Log in'}
           </button>
         </form>
 
         <p className="auth-footer">
           Don&apos;t have an account yet?{' '}
-          <Link href="/register"><a>Create one</a></Link>
+          <Link href="/register">
+            <a>Create one</a>
+          </Link>
         </p>
       </div>
     </div>

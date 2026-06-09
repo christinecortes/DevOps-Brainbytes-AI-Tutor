@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event';
 import Navbar from '../../components/Navbar';
 
 jest.mock('../../lib/api', () => ({
-  loadAuth:  jest.fn(() => ({ user: null })),
+  loadAuth: jest.fn(() => ({ user: null })),
   loadPrefs: jest.fn(() => ({ avatarEmoji: '🦊' })),
-  authApi:   { logout: jest.fn() },
+  authApi: { logout: jest.fn() },
 }));
 
 const { loadAuth, loadPrefs, authApi } = require('../../lib/api');
