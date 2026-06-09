@@ -226,7 +226,7 @@ function safeEvaluate(expression) {
   const s = expression;
 
   function parseNumber() {
-    let start = i;
+    const start = i;
     while (i < s.length && /[0-9.]/.test(s[i])) i++;
     return parseFloat(s.slice(start, i));
   }
@@ -340,7 +340,6 @@ function tryTemperature(text) {
   if (from === to) result = value;
   else if (from === 'c' && to === 'f') result = (value * 9) / 5 + 32;
   else if (from === 'f' && to === 'c') result = ((value - 32) * 5) / 9;
-  else return null;
   return `${value}°${from.toUpperCase()} = ${Math.round(result * 100) / 100}°${to.toUpperCase()}`;
 }
 
