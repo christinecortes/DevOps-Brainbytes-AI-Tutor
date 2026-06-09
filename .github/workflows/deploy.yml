@@ -59,6 +59,11 @@ jobs:
           echo "Deploying to $DEPLOY_ENV from ${{ github.ref_name }}"
           echo "NODE_ENV=production" >> "$GITHUB_ENV"
 
+      # backend/.env is gitignored but required by docker compose to start the backend container.
+      # A placeholder is created here so docker compose commands don't fail in CI.
+      - name: Create placeholder backend .env for CI
+        run: touch backend/.env
+
       # NEXT_PUBLIC_API_URL tells the frontend where to reach the backend.
       # Set this as a repository variable in Settings > Variables, or it falls back to localhost.
       - name: Build Docker images
