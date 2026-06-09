@@ -149,7 +149,7 @@ describe('generateResponse — follow-up handling', () => {
   // Follow-up with no previous AI messages asks the user to rephrase
   it('returns a no-context prompt when there are no previous AI messages', async () => {
     const result = await generateResponse('tell me more', [
-      { sender: 'user', text: 'What is gravity?' }
+      { sender: 'user', text: 'What is gravity?' },
     ]);
     expect(result.response).toMatch(/don.*t have any earlier context|ask the full question/i);
   });
@@ -157,7 +157,7 @@ describe('generateResponse — follow-up handling', () => {
   // "why?" with a previous AI reply prompts the user to narrow down the topic
   it('returns a "dig deeper" prompt for a why? follow-up with AI context', async () => {
     const result = await generateResponse('why?', [
-      { sender: 'ai', text: 'Gravity is the force of attraction.', category: 'Science' }
+      { sender: 'ai', text: 'Gravity is the force of attraction.', category: 'Science' },
     ]);
     expect(result.response).toMatch(/dig deeper|clarify/i);
   });
@@ -199,7 +199,14 @@ describe('generateResponse — outer error catch', () => {
 
   // A completely unexpected runtime error is caught and returns a safe fallback message
   it('catches an unexpected internal error and returns a safe error response', async () => {
-    const evil = new Proxy({}, { get: () => { throw new Error('forced internal error'); } });
+    const evil = new Proxy(
+      {},
+      {
+        get: () => {
+          throw new Error('forced internal error');
+        },
+      }
+    );
     const result = await generateResponse(evil);
     expect(result.response).toMatch(/something went wrong/i);
     expect(result.subject).toBe('General');

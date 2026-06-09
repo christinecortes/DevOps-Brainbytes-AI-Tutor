@@ -9,7 +9,12 @@ const Message = require('../../../models/message.model.js');
 const Session = require('../../../models/session.model.js');
 const aiService = require('../../../services/ai.service.js');
 const generateSessionId = require('../../../utils/generateSessionId.js');
-const { sendMessage, getChatHistory, getUserSessions, renameSession } = require('../../../controllers/chat.controller');
+const {
+  sendMessage,
+  getChatHistory,
+  getUserSessions,
+  renameSession,
+} = require('../../../controllers/chat.controller');
 
 function mockRes() {
   const res = {};
@@ -36,7 +41,7 @@ describe('sendMessage', () => {
   // Valid text with no existing session creates messages and returns 201
   it('returns 201 with sessionId, userMessage, and aiMessage on success', async () => {
     const userMsg = { _id: 'u1', text: 'What is algebra?', sender: 'user' };
-    const aiMsg   = { _id: 'a1', text: FAKE_AI_RESULT.response, sender: 'ai' };
+    const aiMsg = { _id: 'a1', text: FAKE_AI_RESULT.response, sender: 'ai' };
 
     Message.find.mockReturnValue({ sort: jest.fn().mockResolvedValue([]) });
     Message.create.mockResolvedValueOnce(userMsg).mockResolvedValueOnce(aiMsg);
@@ -66,10 +71,7 @@ describe('sendMessage', () => {
 
     await sendMessage(req, res);
 
-    expect(aiService.generateResponse).toHaveBeenCalledWith(
-      'What is gravity?',
-      expect.any(Array)
-    );
+    expect(aiService.generateResponse).toHaveBeenCalledWith('What is gravity?', expect.any(Array));
   });
 
   // Empty text must fail with 400 before hitting the AI service
@@ -143,8 +145,8 @@ describe('getChatHistory', () => {
   it('returns 200 with message list when session belongs to the requesting user', async () => {
     Session.findOne.mockResolvedValue({ sessionId: FAKE_SESSION_ID, userId: FAKE_USER._id });
     Message.find.mockReturnValue({
-      sort:  jest.fn().mockReturnThis(),
-      skip:  jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
       limit: jest.fn().mockResolvedValue([{ _id: 'm1', text: 'hi', sender: 'user' }]),
     });
 
@@ -154,9 +156,7 @@ describe('getChatHistory', () => {
     await getChatHistory(req, res);
 
     expect(res.status).toHaveBeenCalledWith(200);
-    expect(res.json).toHaveBeenCalledWith(
-      expect.objectContaining({ success: true, count: 1 })
-    );
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ success: true, count: 1 }));
   });
 
   // Session not owned by user returns 404
@@ -193,14 +193,22 @@ describe('getUserSessions', () => {
   it('returns 200 with count and enriched session data', async () => {
     Session.find.mockReturnValue({
       sort: jest.fn().mockReturnThis(),
-      lean: jest.fn().mockResolvedValue([
-        { sessionId: FAKE_SESSION_ID, userId: FAKE_USER._id, title: 'Algebra chat',
-          subject: 'Math', lastActivity: new Date(), createdAt: new Date() },
-      ]),
+      lean: jest
+        .fn()
+        .mockResolvedValue([
+          {
+            sessionId: FAKE_SESSION_ID,
+            userId: FAKE_USER._id,
+            title: 'Algebra chat',
+            subject: 'Math',
+            lastActivity: new Date(),
+            createdAt: new Date(),
+          },
+        ]),
     });
     Message.countDocuments.mockResolvedValue(3);
     Message.findOne.mockReturnValue({
-      sort:   jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
       select: jest.fn().mockResolvedValue({ text: 'What is algebra?' }),
     });
 
@@ -210,9 +218,7 @@ describe('getUserSessions', () => {
     await getUserSessions(req, res);
 
     expect(res.status).toHaveBeenCalledWith(200);
-    expect(res.json).toHaveBeenCalledWith(
-      expect.objectContaining({ success: true, count: 1 })
-    );
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ success: true, count: 1 }));
   });
 
   // User with no sessions gets an empty list
@@ -284,7 +290,11 @@ describe('renameSession', () => {
   it('returns 404 when the session does not belong to the requesting user', async () => {
     Session.findOne.mockResolvedValue(null);
 
-    const req = { user: FAKE_USER, params: { sessionId: 'other-session' }, body: { title: 'New title' } };
+    const req = {
+      user: FAKE_USER,
+      params: { sessionId: 'other-session' },
+      body: { title: 'New title' },
+    };
     const res = mockRes();
 
     await renameSession(req, res);
@@ -309,7 +319,10 @@ describe('renameSession', () => {
     expect(FAKE_SESSION.save).toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith(
-      expect.objectContaining({ success: true, session: expect.objectContaining({ sessionId: FAKE_SESSION_ID }) })
+      expect.objectContaining({
+        success: true,
+        session: expect.objectContaining({ sessionId: FAKE_SESSION_ID }),
+      })
     );
   });
 

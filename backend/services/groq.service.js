@@ -28,9 +28,9 @@ const post = (messages, temperature, max_tokens) =>
     {
       headers: {
         Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
-      timeout: 8000
+      timeout: 8000,
     }
   );
 
@@ -38,7 +38,7 @@ const post = (messages, temperature, max_tokens) =>
 const classifySubject = async (question) => {
   const messages = [
     { role: 'system', content: CLASSIFY_PROMPT },
-    { role: 'user', content: question }
+    { role: 'user', content: question },
   ];
   const res = await post(messages, 0, 10);
   const word = res.data.choices[0].message.content.trim();
@@ -49,11 +49,11 @@ const classifySubject = async (question) => {
 const generateAnswer = async (question, previousMessages = []) => {
   const messages = [
     { role: 'system', content: ANSWER_PROMPT },
-    ...previousMessages.slice(-4).map(m => ({
+    ...previousMessages.slice(-4).map((m) => ({
       role: m.sender === 'user' ? 'user' : 'assistant',
-      content: m.text
+      content: m.text,
     })),
-    { role: 'user', content: question }
+    { role: 'user', content: question },
   ];
   const res = await post(messages, 0.5, 300);
   return res.data.choices[0].message.content.trim();
@@ -65,7 +65,7 @@ const callGroq = async (question, previousMessages = []) => {
 
   const [subject, text] = await Promise.all([
     classifySubject(question),
-    generateAnswer(question, previousMessages)
+    generateAnswer(question, previousMessages),
   ]);
 
   return { subject, text };

@@ -4,7 +4,6 @@ const aiService = require('../services/ai.service.js');
 const generateSessionId = require('../utils/generateSessionId.js');
 const buildPagination = require('../utils/pagination.js');
 
-
 // SEND MESSAGE
 const sendMessage = async (req, res) => {
   try {
@@ -14,7 +13,7 @@ const sendMessage = async (req, res) => {
     if (!text || text.trim() === '') {
       return res.status(400).json({
         success: false,
-        message: 'Message text is required'
+        message: 'Message text is required',
       });
     }
 
@@ -23,7 +22,7 @@ const sendMessage = async (req, res) => {
     if (activeSessionId) {
       const owned = await Session.findOne({
         sessionId: activeSessionId,
-        userId
+        userId,
       });
       if (!owned) {
         activeSessionId = generateSessionId();
@@ -34,20 +33,17 @@ const sendMessage = async (req, res) => {
 
     const previousMessages = await Message.find({
       sessionId: activeSessionId,
-      userId
+      userId,
     }).sort({ createdAt: 1 });
 
     const userMessage = await Message.create({
       text,
       sender: 'user',
       sessionId: activeSessionId,
-      userId
+      userId,
     });
 
-    const aiResult = await aiService.generateResponse(
-      text,
-      previousMessages
-    );
+    const aiResult = await aiService.generateResponse(text, previousMessages);
 
     const subject = aiResult.subject || aiResult.category || 'General';
 
@@ -58,11 +54,11 @@ const sendMessage = async (req, res) => {
       userId,
       category: subject,
       questionType: aiResult.questionType,
-      sentiment: aiResult.sentiment
+      sentiment: aiResult.sentiment,
     });
 
     const existingSession = await Session.findOne({
-      sessionId: activeSessionId
+      sessionId: activeSessionId,
     });
 
     if (!existingSession) {
@@ -72,7 +68,7 @@ const sendMessage = async (req, res) => {
         userId,
         title,
         subject,
-        lastActivity: new Date()
+        lastActivity: new Date(),
       });
     } else {
       existingSession.lastActivity = new Date();
@@ -86,18 +82,16 @@ const sendMessage = async (req, res) => {
       success: true,
       sessionId: activeSessionId,
       userMessage,
-      aiMessage
+      aiMessage,
     });
-
   } catch (error) {
     console.error('Send message error:', error);
     return res.status(500).json({
       success: false,
-      message: 'Server error'
+      message: 'Server error',
     });
   }
 };
-
 
 // GET CHAT HISTORY FOR ONE SESSION
 const getChatHistory = async (req, res) => {
@@ -110,7 +104,7 @@ const getChatHistory = async (req, res) => {
     if (!owned) {
       return res.status(404).json({
         success: false,
-        message: 'Session not found'
+        message: 'Session not found',
       });
     }
 
@@ -118,7 +112,7 @@ const getChatHistory = async (req, res) => {
 
     const messages = await Message.find({
       sessionId,
-      userId
+      userId,
     })
       .sort({ createdAt: 1 })
       .skip(pagination.skip)
@@ -129,40 +123,38 @@ const getChatHistory = async (req, res) => {
       page: pagination.page,
       limit: pagination.limit,
       count: messages.length,
-      data: messages
+      data: messages,
     });
-
   } catch (error) {
     console.error('Get history error:', error);
     return res.status(500).json({
       success: false,
-      message: 'Server error'
+      message: 'Server error',
     });
   }
 };
-
 
 // LIST CURRENT USER'S SESSIONS
 const getUserSessions = async (req, res) => {
   try {
     const userId = req.user._id;
 
-    const sessions = await Session.find({ userId })
-      .sort({ lastActivity: -1 })
-      .lean();
+    const sessions = await Session.find({ userId }).sort({ lastActivity: -1 }).lean();
 
     const enriched = await Promise.all(
       sessions.map(async (s) => {
         const userMsgCount = await Message.countDocuments({
           sessionId: s.sessionId,
           userId,
-          sender: 'user'
+          sender: 'user',
         });
         const firstUserMsg = await Message.findOne({
           sessionId: s.sessionId,
           userId,
-          sender: 'user'
-        }).sort({ createdAt: 1 }).select('text createdAt');
+          sender: 'user',
+        })
+          .sort({ createdAt: 1 })
+          .select('text createdAt');
 
         return {
           sessionId: s.sessionId,
@@ -171,7 +163,7 @@ const getUserSessions = async (req, res) => {
           lastActivity: s.lastActivity,
           createdAt: s.createdAt,
           messageCount: userMsgCount,
-          firstMessageText: firstUserMsg ? firstUserMsg.text : null
+          firstMessageText: firstUserMsg ? firstUserMsg.text : null,
         };
       })
     );
@@ -179,18 +171,16 @@ const getUserSessions = async (req, res) => {
     return res.status(200).json({
       success: true,
       count: enriched.length,
-      data: enriched
+      data: enriched,
     });
-
   } catch (error) {
     console.error('Get user sessions error:', error);
     return res.status(500).json({
       success: false,
-      message: 'Server error'
+      message: 'Server error',
     });
   }
 };
-
 
 // RENAME A SESSION
 const renameSession = async (req, res) => {
@@ -213,19 +203,17 @@ const renameSession = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      session: { sessionId, title: session.title }
+      session: { sessionId, title: session.title },
     });
-
   } catch (error) {
     console.error('Rename session error:', error);
     return res.status(500).json({ success: false, message: 'Server error' });
   }
 };
 
-
 module.exports = {
   sendMessage,
   getChatHistory,
   getUserSessions,
-  renameSession
+  renameSession,
 };

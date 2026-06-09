@@ -59,7 +59,7 @@ describe('callGroq', () => {
 
     const previousMessages = [
       { sender: 'user', text: 'What is math?' },
-      { sender: 'ai',   text: 'Math is the study of numbers.' },
+      { sender: 'ai', text: 'Math is the study of numbers.' },
     ];
 
     await callGroq('What is algebra?', previousMessages);
