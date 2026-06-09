@@ -224,7 +224,9 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Validate Docker Compose configuration
-        run: docker compose -f docker-compose.yml config --quiet
+        run: |
+          touch backend/.env
+          docker compose -f docker-compose.yml config --quiet
 
       - name: Save build metadata
         run: |
