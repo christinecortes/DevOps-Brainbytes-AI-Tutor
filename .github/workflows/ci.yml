@@ -45,8 +45,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          npm ci --prefix frontend --omit=optional
-          npm ci --prefix backend --omit=optional
+          npm install --prefix frontend
+          npm install --prefix backend
 
       - name: Lint frontend
         working-directory: ./frontend
@@ -157,8 +157,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          npm ci --prefix frontend --omit=optional
-          npm ci --prefix backend --omit=optional
+          npm install --prefix frontend
+          npm install --prefix backend
 
       - name: Run frontend unit tests with coverage
         working-directory: ./frontend
@@ -287,9 +287,9 @@ jobs:
 
       - name: Install all dependencies
         run: |
-          npm ci --prefix frontend --omit=optional
-          npm ci --prefix backend --omit=optional
-          npm ci --prefix e2e --omit=optional
+          npm install --prefix frontend
+          npm install --prefix backend
+          npm install --prefix e2e
 
       - name: Install Playwright browsers
         working-directory: ./e2e
@@ -397,7 +397,7 @@ jobs:
 
       - name: Install backend dependencies
         working-directory: ./backend
-        run: npm ci --omit=optional
+        run: npm install
 
       - name: Start backend server
         working-directory: ./backend
