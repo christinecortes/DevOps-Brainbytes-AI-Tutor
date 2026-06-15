@@ -39,8 +39,8 @@ git --version
 
 **Step 1 — Clone the repository**
 ```bash
-git clone https://github.com/your-username/brainbytes-multi-container.git
-cd brainbytes-multi-container
+git clone https://github.com/christinecortes/DevOps-Brainbytes-AI-Tutor.git
+cd DevOps-Brainbytes-AI-Tutor
 ```
 
 **Step 2 — Create the backend environment file**
@@ -219,7 +219,7 @@ git commit -m "feat: add session rename endpoint"
 git push origin feature/your-feature-name
 ```
 
-> Merge into `development` first. Once tested in staging, `development` is merged into `main` to promote to production.
+> Merge into `development` first. Once changes are verified, `development` is merged into `main` to promote to production on Railway.
 
 ---
 
@@ -228,15 +228,14 @@ git push origin feature/your-feature-name
 The project uses a two-branch promotion model:
 
 ```
-feature/*   ──►   development   ──►   main
-                       │                │
-                    staging         production
+feature/*   ──►   development    ──►    main
+                 (integration)       (production)
 ```
 
 | Branch | Purpose | Deploys to |
 |---|---|---|
-| `main` | Stable, production-ready code. Merge into here only from `development`. | Production |
-| `development` | Active integration branch. All feature branches merge here first. | Staging |
+| `main` | Stable, production-ready code. Merge into here only from `development`. | Production (Railway) |
+| `development` | Active integration branch. All feature branches merge here first. | — |
 | `feature/short-description` | New functionality. Branch from `development`, merge back to `development`. | — |
 | `fix/short-description` | Bug fixes. Branch from `development`, merge back to `development`. | — |
 | `chore/short-description` | CI config, dependencies, tooling. Branch from `development`. | — |
@@ -244,7 +243,7 @@ feature/*   ──►   development   ──►   main
 **Rules:**
 - Never commit directly to `main`
 - Feature branches always target `development`, not `main`
-- `main` only receives merges from `development` when staging is verified
+- `main` only receives merges from `development` when changes are verified
 
 ---
 
@@ -313,13 +312,12 @@ E2E tests cover: landing page, login flow, chat interactions, and chat history.
 
 ### Deployment Workflow
 
-The project is currently set up for local development. To deploy to a server:
+The app is deployed on **Railway** with three services: MongoDB, Backend, and Frontend.
 
-1. Copy the project to the server
-2. Create `backend/.env` and `frontend/.env` with production values (use a strong random `JWT_SECRET`, production `MONGO_URI`, and valid `GROQ_API_KEY`)
-3. Run:
-   ```bash
-   docker compose up --build -d
-   ```
-4. Use a reverse proxy (such as Nginx) to route traffic from port 80/443 to the frontend on port 8080 and the backend on port 3001
-5. For persistent deployment, configure the server to restart Docker containers on reboot using the `restart: unless-stopped` policy already set in `docker-compose.yml`
+Deployments are automatic — every push to `main` triggers a redeploy on Railway. No manual steps are needed.
+
+**Production URLs:**
+- Frontend: `https://brainbytes-ai-tutor.up.railway.app`
+- Backend API: `https://brainbytes-ai.up.railway.app`
+
+**Environment variables** are managed in Railway's service settings, not in `.env` files. See `.env.example` files in `backend/` and `frontend/` for the required variable names.
