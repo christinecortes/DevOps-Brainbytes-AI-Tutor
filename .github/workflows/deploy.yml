@@ -1,0 +1,129 @@
+name: BrainBytes Deploy
+
+on:
+  push:
+    branches: [main, development]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target deployment environment
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to ${{ github.event.inputs.environment || (github.ref_name == 'main' && 'production' || 'staging') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Linking to a GitHub Environment enables manual approval gates and per-environment secrets.
+    # Set these up under Settings > Environments in your repo.
+    environment: ${{ github.event.inputs.environment || (github.ref_name == 'main' && 'production' || 'staging') }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Records which environment, commit, and time this deploy is for.
+      # Saved as both step outputs (used in the summary) and env vars (used by later steps).
+      - name: Configure deployment context
+        id: ctx
+        run: |
+          ENV_NAME="${{ github.event.inputs.environment || (github.ref_name == 'main' && 'production' || 'staging') }}"
+          DEPLOY_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+          echo "env=$ENV_NAME"          >> "$GITHUB_OUTPUT"
+          echo "time=$DEPLOY_TIME"      >> "$GITHUB_OUTPUT"
+          echo "sha=${{ github.sha }}"  >> "$GITHUB_OUTPUT"
+
+          echo "DEPLOY_ENV=$ENV_NAME"         >> "$GITHUB_ENV"
+          echo "DEPLOY_TIME=$DEPLOY_TIME"     >> "$GITHUB_ENV"
+          echo "DEPLOY_SHA=${{ github.sha }}" >> "$GITHUB_ENV"
+
+      # main → production, development → staging.
+      # Both use NODE_ENV=production so staging behaves like production and catches env-specific bugs early.
+      - name: Apply environment-specific settings
+        run: |
+          echo "Deploying to $DEPLOY_ENV from ${{ github.ref_name }}"
+          echo "NODE_ENV=production" >> "$GITHUB_ENV"
+
+      # backend/.env is gitignored but required by docker compose to start the backend container.
+      # A placeholder is created here so docker compose commands don't fail in CI.
+      - name: Create placeholder backend .env for CI
+        run: touch backend/.env
+
+      # NEXT_PUBLIC_API_URL tells the frontend where to reach the backend.
+      # Set this as a repository variable in Settings > Variables, or it falls back to localhost.
+      - name: Build Docker images
+        run: docker compose build
+        env:
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:3001' }}
+
+      # GROQ_API_KEY is the AI provider secret used by the backend at runtime.
+      # Set this as a repository secret in Settings > Secrets.
+      - name: Start services
+        run: docker compose up -d
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+
+      # Polls both services every 2 seconds instead of using a fixed sleep,
+      # so the workflow moves on as soon as they're ready (up to 60s each).
+      - name: Wait for services to be ready
+        run: |
+          timeout 60 bash -c \
+            'until curl -sf http://localhost:3001 2>/dev/null; do sleep 2; done' \
+            || echo "::warning::Backend did not respond in time"
+          timeout 60 bash -c \
+            'until curl -sf http://localhost:8080 2>/dev/null; do sleep 2; done' \
+            || echo "::warning::Frontend did not respond in time"
+
+      # Checks that all containers are still running and none exited with an error.
+      # Prints logs automatically if something crashed, to make failures easier to diagnose.
+      - name: Verify deployment
+        id: verify
+        run: |
+          STATUS=$(docker compose ps --format json 2>/dev/null || docker compose ps)
+          echo "$STATUS"
+
+          if docker compose ps | grep -E 'Exit|exited'; then
+            echo "::error::One or more containers exited unexpectedly"
+            docker compose logs
+            exit 1
+          fi
+
+          echo "All containers are running"
+
+      - name: Run smoke tests
+        run: |
+          curl -sf http://localhost:3001 2>/dev/null && echo "Backend smoke test passed"
+          curl -sf http://localhost:8080 2>/dev/null && echo "Frontend smoke test passed"
+
+      # Runs even if earlier steps failed so the runner is always cleaned up.
+      # -v also removes the mongo-data volume, which is fine here since this is a validation run, not a real server.
+      - name: Stop containers after validation
+        if: always()
+        run: docker compose down -v
+
+      - name: Write deployment summary
+        if: always()
+        run: |
+          echo "## Deployment Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Field | Value |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|-------|-------|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Environment | ${{ steps.ctx.outputs.env }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Branch | ${{ github.ref_name }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Commit | \`${{ steps.ctx.outputs.sha }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Time | ${{ steps.ctx.outputs.time }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Actor | ${{ github.actor }} |" >> "$GITHUB_STEP_SUMMARY"

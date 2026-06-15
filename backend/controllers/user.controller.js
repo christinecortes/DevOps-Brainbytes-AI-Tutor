@@ -1,75 +1,42 @@
-const User = require(
-  '../models/user.model.js'
-);
-
+const User = require('../models/user.model.js');
 
 // GET USER PROFILE
-const getProfile = async (
-  req,
-  res
-) => {
+const getProfile = async (req, res) => {
   try {
-
-    const user =
-      await User.findById(
-        req.user.id
-      ).select('-password');
+    const user = await User.findById(req.user.id).select('-password');
 
     if (!user) {
-
       return res.status(404).json({
         success: false,
-        message:
-          'User not found'
+        message: 'User not found',
       });
     }
 
     return res.status(200).json({
       success: true,
-      user
+      user,
     });
-
   } catch (error) {
-
-    console.error(
-      'Get profile error:',
-      error
-    );
+    console.error('Get profile error:', error);
 
     return res.status(500).json({
       success: false,
-      message: 'Server error'
+      message: 'Server error',
     });
   }
 };
 
-
 // UPDATE USER PROFILE
-const updateProfile = async (
-  req,
-  res
-) => {
+const updateProfile = async (req, res) => {
   try {
+    const { name, preferredSubjects, avatarEmoji, dailyMinutesGoal, studyGoals } = req.body;
 
-    const {
-      name,
-      preferredSubjects,
-      avatarEmoji,
-      dailyMinutesGoal,
-      studyGoals
-    } = req.body;
-
-    const user =
-      await User.findById(
-        req.user.id
-      );
+    const user = await User.findById(req.user.id);
 
     if (!user) {
-
       return res.status(404).json({
         success: false,
-        message:
-          'User not found'
+        message: 'User not found',
       });
     }
 
@@ -79,8 +46,7 @@ const updateProfile = async (
     }
 
     if (preferredSubjects) {
-      user.preferredSubjects =
-        preferredSubjects;
+      user.preferredSubjects = preferredSubjects;
     }
 
     if (avatarEmoji !== undefined) {
@@ -99,25 +65,19 @@ const updateProfile = async (
 
     return res.status(200).json({
       success: true,
-      user
+      user,
     });
-
   } catch (error) {
-
-    console.error(
-      'Update profile error:',
-      error
-    );
+    console.error('Update profile error:', error);
 
     return res.status(500).json({
       success: false,
-      message: 'Server error'
+      message: 'Server error',
     });
   }
 };
 
-
 module.exports = {
   getProfile,
-  updateProfile
+  updateProfile,
 };

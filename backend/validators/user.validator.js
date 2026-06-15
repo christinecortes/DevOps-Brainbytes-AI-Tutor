@@ -1,31 +1,12 @@
-const {
-  body
-} = require(
-  'express-validator'
-);
-
+const { body } = require('express-validator');
 
 // UPDATE PROFILE VALIDATION
 const updateProfileValidator = [
+  body('name').optional().isLength({ min: 2 }).withMessage('Name must be at least 2 characters'),
 
-  body('name')
-    .optional()
-    .isLength({ min: 2 })
-    .withMessage(
-      'Name must be at least 2 characters'
-    ),
+  body('preferredSubjects').optional().isArray().withMessage('Preferred subjects must be an array'),
 
-  body('preferredSubjects')
-    .optional()
-    .isArray()
-    .withMessage(
-      'Preferred subjects must be an array'
-    ),
-
-  body('avatarEmoji')
-    .optional()
-    .isString()
-    .withMessage('Avatar emoji must be a string'),
+  body('avatarEmoji').optional().isString().withMessage('Avatar emoji must be a string'),
 
   body('dailyMinutesGoal')
     .optional()
@@ -36,10 +17,9 @@ const updateProfileValidator = [
     .optional()
     .isString()
     .isLength({ max: 240 })
-    .withMessage('Study goals must be 240 characters or fewer')
+    .withMessage('Study goals must be 240 characters or fewer'),
 ];
 
-
 module.exports = {
-  updateProfileValidator
+  updateProfileValidator,
 };

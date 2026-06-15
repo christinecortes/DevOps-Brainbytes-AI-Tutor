@@ -5,7 +5,9 @@ const request = require('supertest');
 const app = require('../../app');
 const { clearCollections } = require('../helpers/db');
 
-beforeEach(async () => { await clearCollections(); });
+beforeEach(async () => {
+  await clearCollections();
+});
 
 const VALID_USER = { name: 'Alice', email: 'alice@example.com', password: 'password123' };
 
@@ -46,7 +48,8 @@ describe('POST /api/auth/register', () => {
   // Validation: missing name
   it('returns 400 when name is absent', async () => {
     const res = await request(app).post('/api/auth/register').send({
-      email: 'alice@example.com', password: 'password123',
+      email: 'alice@example.com',
+      password: 'password123',
     });
     expect(res.status).toBe(400);
   });
@@ -54,7 +57,9 @@ describe('POST /api/auth/register', () => {
   // Validation: malformed email
   it('returns 400 when email is not a valid address', async () => {
     const res = await request(app).post('/api/auth/register').send({
-      name: 'Alice', email: 'not-an-email', password: 'password123',
+      name: 'Alice',
+      email: 'not-an-email',
+      password: 'password123',
     });
     expect(res.status).toBe(400);
   });
@@ -62,7 +67,9 @@ describe('POST /api/auth/register', () => {
   // Validation: short password
   it('returns 400 when password is shorter than 6 characters', async () => {
     const res = await request(app).post('/api/auth/register').send({
-      name: 'Alice', email: 'alice@example.com', password: 'abc',
+      name: 'Alice',
+      email: 'alice@example.com',
+      password: 'abc',
     });
     expect(res.status).toBe(400);
   });
@@ -76,7 +83,8 @@ describe('POST /api/auth/login', () => {
   // Valid credentials return 200 with token
   it('returns 200 with a JWT token on correct credentials', async () => {
     const res = await request(app).post('/api/auth/login').send({
-      email: VALID_USER.email, password: VALID_USER.password,
+      email: VALID_USER.email,
+      password: VALID_USER.password,
     });
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -86,7 +94,8 @@ describe('POST /api/auth/login', () => {
   // Wrong password returns 401
   it('returns 401 when the password is incorrect', async () => {
     const res = await request(app).post('/api/auth/login').send({
-      email: VALID_USER.email, password: 'wrongpassword',
+      email: VALID_USER.email,
+      password: 'wrongpassword',
     });
     expect(res.status).toBe(401);
     expect(res.body.success).toBe(false);
@@ -95,7 +104,8 @@ describe('POST /api/auth/login', () => {
   // Unknown email returns 401
   it('returns 401 when no account exists for the email', async () => {
     const res = await request(app).post('/api/auth/login').send({
-      email: 'nobody@example.com', password: 'password123',
+      email: 'nobody@example.com',
+      password: 'password123',
     });
     expect(res.status).toBe(401);
   });

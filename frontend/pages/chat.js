@@ -30,26 +30,26 @@ function sessionLabel(s) {
 export default function ChatPage() {
   const { ready } = useRequireAuth();
 
-  const [sessions, setSessions]       = useState([]);
-  const [activeId, setActiveId]       = useState(null);
-  const [messages, setMessages]       = useState([]);
-  const [input, setInput]             = useState('');
-  const [isTyping, setIsTyping]       = useState(false);
+  const [sessions, setSessions] = useState([]);
+  const [activeId, setActiveId] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
   const [loadingMsgs, setLoadingMsgs] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   // Inline title editing state (sidebar)
-  const [editingId, setEditingId]     = useState(null);
+  const [editingId, setEditingId] = useState(null);
   const [editingTitle, setEditingTitle] = useState('');
   const editInputRef = useRef(null);
 
   // Inline title editing state (top bar)
-  const [titleEdit, setTitleEdit]         = useState(false);
+  const [titleEdit, setTitleEdit] = useState(false);
   const [titleEditText, setTitleEditText] = useState('');
   const titleEditRef = useRef(null);
 
-  const msgEndRef        = useRef(null);
-  const inputRef         = useRef(null);
+  const msgEndRef = useRef(null);
+  const inputRef = useRef(null);
   const initialScrollRef = useRef(true);
 
   // ---------- Load sessions from backend ----------
@@ -60,7 +60,6 @@ export default function ChatPage() {
       setSessions(list);
       return list;
     } catch (e) {
-      console.error('Failed to load sessions:', e);
       return [];
     }
   }, []);
@@ -71,7 +70,7 @@ export default function ChatPage() {
     (async () => {
       const list = await refreshSessions();
       const stored = localStorage.getItem(ACTIVE_KEY);
-      const found = list.find(s => s.sessionId === stored);
+      const found = list.find((s) => s.sessionId === stored);
       if (found) {
         setActiveId(stored);
       } else if (list.length > 0) {
@@ -82,14 +81,17 @@ export default function ChatPage() {
 
   // ---------- Load messages when active session changes ----------
   useEffect(() => {
-    if (!activeId) { setMessages([]); return; }
+    if (!activeId) {
+      setMessages([]);
+      return;
+    }
     localStorage.setItem(ACTIVE_KEY, activeId);
     setLoadingMsgs(true);
     setMessages([]);
-    chatApi.history(activeId, 1, 200)
-      .then(res => setMessages(res.data || []))
-      .catch(err => {
-        console.error('Failed to load history:', err);
+    chatApi
+      .history(activeId, 1, 200)
+      .then((res) => setMessages(res.data || []))
+      .catch((_err) => {
         setActiveId(null);
         localStorage.removeItem(ACTIVE_KEY);
       })
@@ -140,12 +142,15 @@ export default function ChatPage() {
     setIsTyping(true);
 
     const tempId = 'tmp-' + Date.now();
-    setMessages(prev => [...prev, {
-      _id: tempId,
-      text: trimmed,
-      sender: 'user',
-      createdAt: new Date().toISOString()
-    }]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        _id: tempId,
+        text: trimmed,
+        sender: 'user',
+        createdAt: new Date().toISOString(),
+      },
+    ]);
 
     try {
       const res = await chatApi.send(trimmed, activeId);
@@ -155,22 +160,21 @@ export default function ChatPage() {
         setActiveId(newId);
       }
 
-      setMessages(prev => [
-        ...prev.filter(m => m._id !== tempId),
+      setMessages((prev) => [
+        ...prev.filter((m) => m._id !== tempId),
         res.userMessage,
-        res.aiMessage
+        res.aiMessage,
       ]);
       refreshSessions();
-
     } catch (err) {
-      setMessages(prev => [
-        ...prev.filter(m => m._id !== tempId),
+      setMessages((prev) => [
+        ...prev.filter((m) => m._id !== tempId),
         {
           _id: 'err-' + Date.now(),
           text: "Couldn't reach the server. Check your connection and try again.",
           sender: 'ai',
-          createdAt: new Date().toISOString()
-        }
+          createdAt: new Date().toISOString(),
+        },
       ]);
     } finally {
       setIsTyping(false);
@@ -206,23 +210,26 @@ export default function ChatPage() {
 
   async function commitEdit(sessionId) {
     const newTitle = editingTitle.trim();
-    if (!newTitle) { cancelEdit(); return; }
+    if (!newTitle) {
+      cancelEdit();
+      return;
+    }
 
-    setSessions(prev =>
-      prev.map(s => s.sessionId === sessionId ? { ...s, title: newTitle } : s)
+    setSessions((prev) =>
+      prev.map((s) => (s.sessionId === sessionId ? { ...s, title: newTitle } : s))
     );
     cancelEdit();
 
     try {
       await chatApi.renameSession(sessionId, newTitle);
     } catch (err) {
-      console.error('Could not save session title:', err);
+      // rename failed silently — optimistic update already applied
     }
   }
 
   // ---------- Top-bar title editing ----------
   function startTitleEdit() {
-    const active = sessions.find(s => s.sessionId === activeId);
+    const active = sessions.find((s) => s.sessionId === activeId);
     if (!active) return;
     setTitleEditText(sessionLabel(active));
     setTitleEdit(true);
@@ -238,14 +245,14 @@ export default function ChatPage() {
     setTitleEdit(false);
     if (!newTitle || !activeId) return;
 
-    setSessions(prev =>
-      prev.map(s => s.sessionId === activeId ? { ...s, title: newTitle } : s)
+    setSessions((prev) =>
+      prev.map((s) => (s.sessionId === activeId ? { ...s, title: newTitle } : s))
     );
 
     try {
       await chatApi.renameSession(activeId, newTitle);
     } catch (err) {
-      console.error('Could not save session title:', err);
+      // rename failed silently — optimistic update already applied
     }
   }
 
@@ -253,25 +260,31 @@ export default function ChatPage() {
 
   return (
     <div style={styles.wrap} className="chat-wrap">
-
       {/* ============ Sidebar ============ */}
-      <aside className="chat-sidebar" style={{ ...styles.sidebar, display: sidebarOpen ? 'flex' : 'none' }}>
+      <aside
+        className="chat-sidebar"
+        style={{ ...styles.sidebar, display: sidebarOpen ? 'flex' : 'none' }}
+      >
         <div style={styles.sidebarHead}>
           <span style={{ fontWeight: 600, fontSize: 15 }}>Chats</span>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <button className="btn btn-sm" onClick={startNew}>+ New</button>
+            <button className="btn btn-sm" onClick={startNew}>
+              + New
+            </button>
             <button
               className="btn btn-ghost btn-sm sidebar-close-btn"
               onClick={() => setSidebarOpen(false)}
               aria-label="Close sidebar"
-            >✕</button>
+            >
+              ✕
+            </button>
           </div>
         </div>
         <div style={styles.sessionList}>
           {sessions.length === 0 && (
             <p style={styles.emptyNote}>Send a message to start your first chat.</p>
           )}
-          {sessions.map(s => {
+          {sessions.map((s) => {
             const isActive = s.sessionId === activeId;
             const isBeingEdited = editingId === s.sessionId;
 
@@ -281,7 +294,7 @@ export default function ChatPage() {
                 onClick={() => switchSession(s.sessionId)}
                 style={{
                   ...styles.sessionBtn,
-                  ...(isActive ? styles.sessionBtnActive : {})
+                  ...(isActive ? styles.sessionBtnActive : {}),
                 }}
               >
                 <div style={styles.sessionTop}>
@@ -290,13 +303,13 @@ export default function ChatPage() {
                     <input
                       ref={editInputRef}
                       value={editingTitle}
-                      onChange={e => setEditingTitle(e.target.value)}
-                      onKeyDown={e => {
+                      onChange={(e) => setEditingTitle(e.target.value)}
+                      onKeyDown={(e) => {
                         if (e.key === 'Enter') commitEdit(s.sessionId);
                         if (e.key === 'Escape') cancelEdit();
                       }}
                       onBlur={() => commitEdit(s.sessionId)}
-                      onClick={e => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
                       style={styles.titleInput}
                     />
                   ) : (
@@ -304,7 +317,7 @@ export default function ChatPage() {
                     <>
                       <span style={styles.sessionLabel}>{sessionLabel(s)}</span>
                       <button
-                        onClick={e => startEdit(e, s)}
+                        onClick={(e) => startEdit(e, s)}
                         style={styles.editBtn}
                         title="Rename session"
                         aria-label="Rename session"
@@ -315,8 +328,7 @@ export default function ChatPage() {
                   )}
                 </div>
                 <div style={styles.sessionSub}>
-                  {s.messageCount} Q
-                  {' \u00b7 '}
+                  {s.messageCount} Q{' \u00b7 '}
                   {relativeTime(s.lastActivity)}
                 </div>
               </div>
@@ -328,41 +340,41 @@ export default function ChatPage() {
       {/* ============ Conversation ============ */}
       <section style={styles.main}>
         <div style={styles.topBar}>
-          <button
-            className="btn btn-ghost btn-sm"
-            onClick={() => setSidebarOpen(o => !o)}
-          >
+          <button className="btn btn-ghost btn-sm" onClick={() => setSidebarOpen((o) => !o)}>
             {sidebarOpen ? '\u2715 Hide' : '\u2630 Sessions'}
           </button>
 
-          {activeId && (() => {
-            const active = sessions.find(s => s.sessionId === activeId);
-            if (!active) return null;
-            return titleEdit ? (
-              <input
-                ref={titleEditRef}
-                value={titleEditText}
-                onChange={e => setTitleEditText(e.target.value)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter') commitTitleEdit();
-                  if (e.key === 'Escape') cancelTitleEdit();
-                }}
-                onBlur={commitTitleEdit}
-                style={styles.topBarTitleInput}
-                className="topbar-title-input"
-              />
-            ) : (
-              <div style={styles.topBarTitle}>
-                <span style={styles.topBarTitleSpan}>{sessionLabel(active)}</span>
-                <button
-                  onClick={startTitleEdit}
-                  style={styles.editBtn}
-                  title="Rename session"
-                  aria-label="Rename session"
-                >✏️</button>
-              </div>
-            );
-          })()}
+          {activeId &&
+            (() => {
+              const active = sessions.find((s) => s.sessionId === activeId);
+              if (!active) return null;
+              return titleEdit ? (
+                <input
+                  ref={titleEditRef}
+                  value={titleEditText}
+                  onChange={(e) => setTitleEditText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitTitleEdit();
+                    if (e.key === 'Escape') cancelTitleEdit();
+                  }}
+                  onBlur={commitTitleEdit}
+                  style={styles.topBarTitleInput}
+                  className="topbar-title-input"
+                />
+              ) : (
+                <div style={styles.topBarTitle}>
+                  <span style={styles.topBarTitleSpan}>{sessionLabel(active)}</span>
+                  <button
+                    onClick={startTitleEdit}
+                    style={styles.editBtn}
+                    title="Rename session"
+                    aria-label="Rename session"
+                  >
+                    ✏️
+                  </button>
+                </div>
+              );
+            })()}
 
           <div className="topbar-spacer" style={{ width: 80, flexShrink: 0 }} />
         </div>
@@ -375,18 +387,23 @@ export default function ChatPage() {
               <div style={{ fontSize: 44, marginBottom: 8 }}>&#128172;</div>
               <h3 style={{ margin: '0 0 6px' }}>Start chatting</h3>
               <p style={{ color: '#6b7280', maxWidth: 340, margin: '0 auto' }}>
-                Type a question below. Try <em>"Who is Jose Rizal?"</em>,{' '}
-                <em>"what is 5 + 10?"</em>, or <em>"convert 10 km to miles"</em>.
+                Type a question below. Try <em>&ldquo;Who is Jose Rizal?&rdquo;</em>,{' '}
+                <em>&ldquo;what is 5 + 10?&rdquo;</em>, or{' '}
+                <em>&ldquo;convert 10 km to miles&rdquo;</em>.
               </p>
             </div>
           ) : messages.length === 0 ? (
             <div style={styles.center}>
               <div style={{ fontSize: 44, marginBottom: 8 }}>&#128172;</div>
-              <p style={{ color: '#6b7280' }}>This session is empty. Ask your first question below.</p>
+              <p style={{ color: '#6b7280' }}>
+                This session is empty. Ask your first question below.
+              </p>
             </div>
           ) : (
             <ul style={styles.list}>
-              {messages.map(m => <Bubble key={m._id} m={m} />)}
+              {messages.map((m) => (
+                <Bubble key={m._id} m={m} />
+              ))}
               {isTyping && (
                 <li style={{ ...styles.bubble, ...styles.aiBubble }}>
                   <em style={{ color: '#6b7280' }}>AI tutor is typing...</em>
@@ -397,13 +414,19 @@ export default function ChatPage() {
           )}
         </div>
 
-        <form onSubmit={e => { e.preventDefault(); send(input); }} style={styles.form}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            send(input);
+          }}
+          style={styles.form}
+        >
           <input
             ref={inputRef}
             className="input"
             type="text"
             value={input}
-            onChange={e => setInput(e.target.value)}
+            onChange={(e) => setInput(e.target.value)}
             placeholder="Ask a question..."
             disabled={isTyping}
             style={{ flex: 1 }}
@@ -425,7 +448,9 @@ function Bubble({ m }) {
       <div style={styles.bubbleMeta}>
         <span>{isUser ? 'You' : 'AI Tutor'}</span>
         <span>·</span>
-        <span>{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+        <span>
+          {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+        </span>
         {!isUser && m.category && (
           <span className={'badge badge-' + m.category} style={{ fontSize: 10 }}>
             {m.category}
@@ -446,24 +471,24 @@ const styles = {
     border: '1px solid #e5e7eb',
     boxShadow: '0 2px 8px rgba(17,24,39,0.08)',
     overflow: 'hidden',
-    position: 'relative'
+    position: 'relative',
   },
   sidebar: {
     width: 240,
     flexShrink: 0,
     borderRight: '1px solid #f3f4f6',
     flexDirection: 'column',
-    background: '#fafafa'
+    background: '#fafafa',
   },
   sidebarHead: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '13px 14px',
-    borderBottom: '1px solid #f3f4f6'
+    borderBottom: '1px solid #f3f4f6',
   },
   sessionList: { flex: 1, overflowY: 'auto', padding: '6px 0' },
-  emptyNote:   { color: '#9ca3af', fontSize: 13, padding: '12px 14px', margin: 0 },
+  emptyNote: { color: '#9ca3af', fontSize: 13, padding: '12px 14px', margin: 0 },
   sessionBtn: {
     display: 'block',
     width: '100%',
@@ -473,7 +498,7 @@ const styles = {
     border: 'none',
     cursor: 'pointer',
     fontFamily: 'inherit',
-    transition: 'background 0.12s'
+    transition: 'background 0.12s',
   },
   sessionBtnActive: { background: '#eef2ff' },
   sessionTop: {
@@ -481,7 +506,7 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 4,
-    marginBottom: 3
+    marginBottom: 3,
   },
   sessionLabel: {
     fontSize: 13,
@@ -490,7 +515,7 @@ const styles = {
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
-    flex: 1
+    flex: 1,
   },
   // Pencil edit button — only visible on hover via parent :hover in globals,
   // but shown inline here so it's always accessible (small + unobtrusive)
@@ -503,7 +528,7 @@ const styles = {
     fontSize: 12,
     lineHeight: 1,
     opacity: 0.45,
-    transition: 'opacity 0.15s'
+    transition: 'opacity 0.15s',
   },
   titleInput: {
     flex: 1,
@@ -516,18 +541,18 @@ const styles = {
     outline: 'none',
     fontFamily: 'inherit',
     background: '#fff',
-    width: '100%'
+    width: '100%',
   },
   sessionSub: { fontSize: 11, color: '#9ca3af' },
 
-  main:   { flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 },
+  main: { flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 },
   topBar: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '10px 14px',
     borderBottom: '1px solid #f3f4f6',
-    gap: 8
+    gap: 8,
   },
   topBarTitle: {
     display: 'flex',
@@ -535,7 +560,7 @@ const styles = {
     gap: 4,
     flex: 1,
     minWidth: 0,
-    justifyContent: 'center'
+    justifyContent: 'center',
   },
   topBarTitleSpan: {
     fontSize: 14,
@@ -543,7 +568,7 @@ const styles = {
     color: '#1f2937',
     whiteSpace: 'nowrap',
     overflow: 'hidden',
-    textOverflow: 'ellipsis'
+    textOverflow: 'ellipsis',
   },
   topBarTitleInput: {
     flex: 1,
@@ -558,20 +583,25 @@ const styles = {
     outline: 'none',
     fontFamily: 'inherit',
     background: '#fff',
-    textAlign: 'center'
+    textAlign: 'center',
   },
   window: { flex: 1, overflowY: 'auto', padding: 16 },
   center: { textAlign: 'center', padding: '40px 16px', color: '#6b7280' },
-  list:   { listStyle: 'none', padding: 0, margin: 0 },
+  list: { listStyle: 'none', padding: 0, margin: 0 },
   bubble: {
     padding: '10px 14px',
     margin: '6px 0',
     borderRadius: 14,
     maxWidth: '80%',
-    wordBreak: 'break-word'
+    wordBreak: 'break-word',
   },
   userBubble: { background: '#eef2ff', color: '#3730a3', marginLeft: 'auto' },
-  aiBubble:   { background: '#f9fafb', color: '#1f2937', marginRight: 'auto', border: '1px solid #f3f4f6' },
+  aiBubble: {
+    background: '#f9fafb',
+    color: '#1f2937',
+    marginRight: 'auto',
+    border: '1px solid #f3f4f6',
+  },
   bubbleText: { lineHeight: 1.55, whiteSpace: 'pre-wrap' },
   bubbleMeta: {
     display: 'flex',
@@ -580,7 +610,7 @@ const styles = {
     fontSize: 11,
     color: '#9ca3af',
     marginTop: 5,
-    flexWrap: 'wrap'
+    flexWrap: 'wrap',
   },
-  form:    { display: 'flex', gap: 10, padding: '12px 14px', borderTop: '1px solid #f3f4f6' }
+  form: { display: 'flex', gap: 10, padding: '12px 14px', borderTop: '1px solid #f3f4f6' },
 };

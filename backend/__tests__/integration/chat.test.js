@@ -10,7 +10,9 @@ let token;
 beforeEach(async () => {
   await clearCollections();
   const res = await request(app).post('/api/auth/register').send({
-    name: 'Alice', email: 'alice@example.com', password: 'password123',
+    name: 'Alice',
+    email: 'alice@example.com',
+    password: 'password123',
   });
   token = res.body.token;
 });
@@ -127,7 +129,9 @@ describe('GET /api/chat/history/:sessionId', () => {
   // Another user cannot read someone else's session
   it('returns 404 when a different user tries to access the session', async () => {
     const otherReg = await request(app).post('/api/auth/register').send({
-      name: 'Bob', email: 'bob@example.com', password: 'password123',
+      name: 'Bob',
+      email: 'bob@example.com',
+      password: 'password123',
     });
 
     const res = await request(app)
@@ -180,7 +184,9 @@ describe('GET /api/chat/sessions', () => {
       .send({ text: 'Private message' });
 
     const other = await request(app).post('/api/auth/register').send({
-      name: 'Bob', email: 'bob@example.com', password: 'password123',
+      name: 'Bob',
+      email: 'bob@example.com',
+      password: 'password123',
     });
 
     const res = await request(app)

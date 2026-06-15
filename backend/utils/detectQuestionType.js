@@ -1,8 +1,5 @@
 const detectQuestionType = (message) => {
-
-  const lowerMessage =
-    message.toLowerCase();
-
+  const lowerMessage = message.toLowerCase();
 
   // DEFINITION QUESTIONS
   if (
@@ -13,7 +10,6 @@ const detectQuestionType = (message) => {
     return 'Definition';
   }
 
-
   // EXPLANATION QUESTIONS
   if (
     lowerMessage.includes('how') ||
@@ -23,18 +19,12 @@ const detectQuestionType = (message) => {
     return 'Explanation';
   }
 
-
   // EXAMPLE QUESTIONS
-  if (
-    lowerMessage.includes('example') ||
-    lowerMessage.includes('sample')
-  ) {
+  if (lowerMessage.includes('example') || lowerMessage.includes('sample')) {
     return 'Example';
   }
 
-
   return 'General';
 };
-
 
 module.exports = detectQuestionType;
