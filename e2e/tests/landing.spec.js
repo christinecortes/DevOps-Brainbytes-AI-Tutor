@@ -8,7 +8,7 @@ const { APP_URL } = require('../helpers/auth');
 const NEW_USER = {
   name: 'Journey Tester',
   email: `journey_${Date.now()}@test.com`,
-  password: 'password123',
+  password: 'Password123!',
 };
 
 test.describe.serial('Full user journey: landing → register → chat', () => {
@@ -41,11 +41,12 @@ test.describe.serial('Full user journey: landing → register → chat', () => {
     ).toBeVisible();
   });
 
-  // Registration form has at least email and password fields
+  // Registration form has email, password, and confirm password fields
   test('register page shows name, email, and password inputs', async () => {
     await page.goto('/register');
     await expect(page.locator('input[type="email"]')).toBeVisible();
-    await expect(page.locator('input[type="password"]')).toBeVisible();
+    await expect(page.locator('input#password')).toBeVisible();
+    await expect(page.locator('input#confirmPassword')).toBeVisible();
   });
 
   // Completing the registration form redirects the new user to the home page
@@ -54,7 +55,8 @@ test.describe.serial('Full user journey: landing → register → chat', () => {
     await page.locator('input#name').waitFor({ state: 'visible' });
     await page.fill('input#name', NEW_USER.name);
     await page.fill('input[type="email"]', NEW_USER.email);
-    await page.fill('input[type="password"]', NEW_USER.password);
+    await page.fill('input#password', NEW_USER.password);
+    await page.fill('input#confirmPassword', NEW_USER.password);
 
     await Promise.all([
       page.waitForURL('**/', { timeout: 15000 }),

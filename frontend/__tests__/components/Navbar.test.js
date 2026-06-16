@@ -65,8 +65,9 @@ describe('Navbar — authenticated', () => {
     });
   });
 
-  // Clicking the mobile drawer logout button calls authApi.logout and redirects to login
-  it('calls authApi.logout and redirects to /login when the user logs out', async () => {
+  // Confirming the dialog calls authApi.logout and redirects to /login
+  it('calls authApi.logout and redirects to /login when the user confirms logout', async () => {
+    jest.spyOn(window, 'confirm').mockReturnValue(true);
     render(<Navbar />);
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /log out/i })).toBeInTheDocument();
@@ -77,11 +78,23 @@ describe('Navbar — authenticated', () => {
     expect(mockPush).toHaveBeenCalledWith('/login');
   });
 
+  // Cancelling the confirm dialog leaves the user on the page
+  it('does not log out when the confirm dialog is cancelled', async () => {
+    jest.spyOn(window, 'confirm').mockReturnValue(false);
+    render(<Navbar />);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /log out/i })).toBeInTheDocument();
+    });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /log out/i }));
+    expect(authApi.logout).not.toHaveBeenCalled();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
   // Clicking the avatar button opens the desktop dropdown, which includes the ⚙️ Profile shortcut
   it('opens the account dropdown when the avatar button is clicked', async () => {
     render(<Navbar />);
     const user = userEvent.setup();
-    // ⚙️ Profile only exists inside the dropdown, not in the regular nav links
     expect(screen.queryByText(/⚙️/)).not.toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: /account menu/i }));
     expect(screen.getByText(/⚙️/)).toBeInTheDocument();
