@@ -72,6 +72,7 @@ export default function ProfilePage() {
     e.preventDefault();
     setSaving(true);
     setErrorMsg('');
+    const delay = new Promise((resolve) => setTimeout(resolve, 2000));
     try {
       await userApi.updateProfile({
         name,
@@ -80,6 +81,7 @@ export default function ProfilePage() {
         dailyMinutesGoal,
         studyGoals,
       });
+      await delay;
 
       savePrefs({ avatarEmoji, gradeLevel, dailyMinutesGoal, studyGoals });
 
@@ -97,6 +99,7 @@ export default function ProfilePage() {
       setSavedAt(new Date());
       setTimeout(() => setSavedAt(null), 2500);
     } catch (err) {
+      await delay;
       const msg = err.response?.data?.message || 'Could not save your preferences.';
       setErrorMsg(msg);
     } finally {
@@ -239,10 +242,10 @@ export default function ProfilePage() {
             type="submit"
             className="btn"
             disabled={saving}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 160 }}
           >
             {saving ? (
-              'Saving…'
+              <><span className="btn-spinner" />Saving…</>
             ) : (
               <>
                 <svg
