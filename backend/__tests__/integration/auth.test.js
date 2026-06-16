@@ -9,7 +9,7 @@ beforeEach(async () => {
   await clearCollections();
 });
 
-const VALID_USER = { name: 'Alice', email: 'alice@example.com', password: 'password123' };
+const VALID_USER = { name: 'Alice', email: 'alice@example.com', password: 'Password123!' };
 
 describe('POST /api/auth/register', () => {
   // Successful registration returns 201 with token and user shape
@@ -65,7 +65,7 @@ describe('POST /api/auth/register', () => {
   });
 
   // Validation: short password
-  it('returns 400 when password is shorter than 6 characters', async () => {
+  it('returns 400 when password is shorter than 8 characters', async () => {
     const res = await request(app).post('/api/auth/register').send({
       name: 'Alice',
       email: 'alice@example.com',

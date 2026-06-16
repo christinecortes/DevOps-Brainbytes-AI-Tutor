@@ -9,7 +9,7 @@ describe('registerValidator', () => {
     const result = await validate(registerValidator, {
       name: 'Alice',
       email: 'alice@test.com',
-      password: 'secret123',
+      password: 'Secret123!',
     });
     expect(result.isEmpty()).toBe(true);
   });
@@ -18,7 +18,7 @@ describe('registerValidator', () => {
   it('fails when name is absent', async () => {
     const result = await validate(registerValidator, {
       email: 'alice@test.com',
-      password: 'secret123',
+      password: 'Secret123!',
     });
     expect(result.isEmpty()).toBe(false);
     expect(result.array()).toEqual(
@@ -31,7 +31,7 @@ describe('registerValidator', () => {
     const result = await validate(registerValidator, {
       name: 'A',
       email: 'alice@test.com',
-      password: 'secret123',
+      password: 'Secret123!',
     });
     expect(result.isEmpty()).toBe(false);
     expect(result.array()).toEqual(
@@ -45,7 +45,7 @@ describe('registerValidator', () => {
   it('fails when email is absent', async () => {
     const result = await validate(registerValidator, {
       name: 'Alice',
-      password: 'secret123',
+      password: 'Secret123!',
     });
     expect(result.isEmpty()).toBe(false);
     expect(result.array()).toEqual(
@@ -58,7 +58,7 @@ describe('registerValidator', () => {
     const result = await validate(registerValidator, {
       name: 'Alice',
       email: 'not-an-email',
-      password: 'secret123',
+      password: 'Secret123!',
     });
     expect(result.isEmpty()).toBe(false);
     expect(result.array()).toEqual(
@@ -78,8 +78,8 @@ describe('registerValidator', () => {
     );
   });
 
-  // Password shorter than 6 characters should fail
-  it('fails when password is fewer than 6 characters', async () => {
+  // Password shorter than 8 characters should fail
+  it('fails when password is fewer than 8 characters', async () => {
     const result = await validate(registerValidator, {
       name: 'Alice',
       email: 'alice@test.com',
@@ -88,19 +88,79 @@ describe('registerValidator', () => {
     expect(result.isEmpty()).toBe(false);
     expect(result.array()).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ msg: 'Password must be at least 6 characters' }),
+        expect.objectContaining({ msg: 'Password must be at least 8 characters' }),
       ])
     );
   });
 
-  // Exactly 6-character password is the minimum acceptable value
-  it('passes when password is exactly 6 characters', async () => {
+  // Exactly 8 characters but meeting all complexity rules is the minimum acceptable value
+  it('passes when password is exactly 8 characters and meets all complexity rules', async () => {
     const result = await validate(registerValidator, {
       name: 'Alice',
       email: 'alice@test.com',
-      password: 'abcdef',
+      password: 'Secret1!',
     });
     expect(result.isEmpty()).toBe(true);
+  });
+
+  // Password missing uppercase letter should fail
+  it('fails when password has no uppercase letter', async () => {
+    const result = await validate(registerValidator, {
+      name: 'Alice',
+      email: 'alice@test.com',
+      password: 'secret1!',
+    });
+    expect(result.isEmpty()).toBe(false);
+    expect(result.array()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ msg: 'Password must contain at least 1 uppercase letter' }),
+      ])
+    );
+  });
+
+  // Password missing lowercase letter should fail
+  it('fails when password has no lowercase letter', async () => {
+    const result = await validate(registerValidator, {
+      name: 'Alice',
+      email: 'alice@test.com',
+      password: 'SECRET1!',
+    });
+    expect(result.isEmpty()).toBe(false);
+    expect(result.array()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ msg: 'Password must contain at least 1 lowercase letter' }),
+      ])
+    );
+  });
+
+  // Password missing a number should fail
+  it('fails when password has no number', async () => {
+    const result = await validate(registerValidator, {
+      name: 'Alice',
+      email: 'alice@test.com',
+      password: 'SecretABC!',
+    });
+    expect(result.isEmpty()).toBe(false);
+    expect(result.array()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ msg: 'Password must contain at least 1 number' }),
+      ])
+    );
+  });
+
+  // Password missing a special character should fail
+  it('fails when password has no special character', async () => {
+    const result = await validate(registerValidator, {
+      name: 'Alice',
+      email: 'alice@test.com',
+      password: 'Secret123',
+    });
+    expect(result.isEmpty()).toBe(false);
+    expect(result.array()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ msg: 'Password must contain at least 1 special character' }),
+      ])
+    );
   });
 });
 

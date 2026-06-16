@@ -39,6 +39,7 @@ export default function Navbar() {
   const navItems = isAuthed ? PROTECTED_NAV : PUBLIC_NAV;
 
   function handleLogout() {
+    if (!window.confirm('Log out of BrainBytes?')) return;
     authApi.logout();
     router.push('/login');
   }
@@ -66,7 +67,7 @@ export default function Navbar() {
           {!isAuthed && (
             <>
               <Link href="/login">
-                <a style={{ ...styles.link, marginLeft: 4 }}>Log in</a>
+                <a style={{ ...styles.link, marginLeft: 4, ...(router.pathname === '/login' ? styles.linkActive : {}) }}>Log in</a>
               </Link>
               <Link href="/register">
                 <a className="btn btn-sm" style={{ marginLeft: 4 }}>
@@ -189,7 +190,7 @@ export default function Navbar() {
           <>
             <div className="nav-drawer-divider" />
             <Link href="/login">
-              <a className="nav-drawer-link" onClick={() => setMobileOpen(false)}>
+              <a className={`nav-drawer-link${router.pathname === '/login' ? ' is-active' : ''}`} onClick={() => setMobileOpen(false)}>
                 Log in
               </a>
             </Link>

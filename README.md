@@ -277,7 +277,7 @@ ci(test): increase matrix to Node 18, 20, 22
 
 ### Testing Steps
 
-The project has three layers of tests.
+The project has four layers of tests.
 
 **Unit tests (Backend)** — test individual functions in isolation:
 ```bash
@@ -285,18 +285,30 @@ cd backend
 npm test -- --testPathPatterns=unit
 ```
 
+Backend unit tests cover: validators (auth, chat, user), controllers (auth, chat, dashboard, user), services (AI, Groq, sentiment), middleware (error handling), and utility functions (pagination, session ID, question type detection).
+
 **Integration tests (Backend)** — test full API routes against a real MongoDB test database:
 ```bash
 cd backend
 npm test -- --testPathPatterns=integration
 ```
 
+Backend integration tests cover: auth routes (register, login), chat routes (send message, history, sessions), dashboard stats route, and user profile routes (get, update).
+
+**Unit tests (Frontend)** — test React components and pages in isolation using Jest and React Testing Library:
+```bash
+cd frontend
+npm test
+```
+
+Frontend tests cover: Navbar (auth state, logout confirm dialog), Login page (loading state, show/hide password, redirects), Register page (password strength rules, confirm password), and Profile page (save flow, avatar picker, logout).
+
 **End-to-End tests (E2E)** — drive a real Chromium browser through the full application using Playwright. The app must be running before executing these:
 ```bash
 cd e2e
 npm install
 npx playwright install chromium
-APP_URL=http://localhost:8080 API_URL=http://localhost:3001 npm test
+npm test
 ```
 
 Useful E2E scripts:

@@ -1,6 +1,6 @@
 // Tests the ProfilePage: loading, data display, save flow,
 // error handling, avatar picker, and logout.
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ProfilePage from '../../pages/profile';
 
@@ -34,16 +34,22 @@ const PROFILE = {
 };
 
 let mockPush;
+let user;
 
 beforeEach(() => {
+  jest.useFakeTimers();
   jest.clearAllMocks();
   mockPush = jest.fn();
   useRouter.mockReturnValue({ push: mockPush });
   userApi.getProfile.mockResolvedValue(PROFILE);
   userApi.updateProfile.mockResolvedValue({ success: true });
+  user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime.bind(jest) });
 });
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
 
 describe('ProfilePage — loading and data display', () => {
   // Component shows a loading message while the profile API call is in flight
@@ -76,17 +82,16 @@ describe('ProfilePage — save flow', () => {
     render(<ProfilePage />);
     await screen.findByRole('button', { name: /save preferences/i });
     userApi.updateProfile.mockReturnValue(new Promise(() => {}));
-    const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /save preferences/i }));
     expect(screen.getByRole('button', { name: /saving/i })).toBeDisabled();
   });
 
-  // Successful save shows the confirmation banner
+  // Successful save shows the confirmation banner after the 2-second delay
   it('shows a success banner after preferences are saved', async () => {
     render(<ProfilePage />);
     await screen.findByRole('button', { name: /save preferences/i });
-    const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /save preferences/i }));
+    await act(async () => { jest.runAllTimers(); });
     await waitFor(() => expect(screen.getByText(/saved/i)).toBeInTheDocument());
   });
 
@@ -97,8 +102,8 @@ describe('ProfilePage — save flow', () => {
     });
     render(<ProfilePage />);
     await screen.findByRole('button', { name: /save preferences/i });
-    const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /save preferences/i }));
+    await act(async () => { jest.runAllTimers(); });
     await waitFor(() => expect(screen.getByText('Display name is too short')).toBeInTheDocument());
   });
 
@@ -107,8 +112,8 @@ describe('ProfilePage — save flow', () => {
     userApi.updateProfile.mockRejectedValue(new Error('Network error'));
     render(<ProfilePage />);
     await screen.findByRole('button', { name: /save preferences/i });
-    const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /save preferences/i }));
+    await act(async () => { jest.runAllTimers(); });
     await waitFor(() =>
       expect(screen.getByText(/could not save your preferences/i)).toBeInTheDocument()
     );
@@ -120,7 +125,6 @@ describe('ProfilePage — avatar picker', () => {
   it('sends the newly selected avatar emoji when saving after changing it', async () => {
     render(<ProfilePage />);
     await screen.findByRole('button', { name: /save preferences/i });
-    const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /pick 🐱/i }));
     await user.click(screen.getByRole('button', { name: /save preferences/i }));
     await waitFor(() =>
@@ -137,7 +141,6 @@ describe('ProfilePage — logout', () => {
     jest.spyOn(window, 'confirm').mockReturnValue(true);
     render(<ProfilePage />);
     await screen.findByRole('button', { name: /save preferences/i });
-    const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /log out/i }));
     expect(authApi.logout).toHaveBeenCalled();
     expect(mockPush).toHaveBeenCalledWith('/login');
@@ -148,7 +151,6 @@ describe('ProfilePage — logout', () => {
     jest.spyOn(window, 'confirm').mockReturnValue(false);
     render(<ProfilePage />);
     await screen.findByRole('button', { name: /save preferences/i });
-    const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /log out/i }));
     expect(authApi.logout).not.toHaveBeenCalled();
     expect(mockPush).not.toHaveBeenCalled();

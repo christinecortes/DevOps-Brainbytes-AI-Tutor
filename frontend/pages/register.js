@@ -2,12 +2,25 @@ import { useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { authApi } from '../lib/api';
+import { EyeIcon, EyeOffIcon } from '../components/icons';
+
+function validatePassword(pwd) {
+  if (pwd.length < 8) return 'Password must be at least 8 characters.';
+  if (!/[A-Z]/.test(pwd)) return 'Password must contain at least 1 uppercase letter.';
+  if (!/[a-z]/.test(pwd)) return 'Password must contain at least 1 lowercase letter.';
+  if (!/[0-9]/.test(pwd)) return 'Password must contain at least 1 number.';
+  if (!/[^A-Za-z0-9]/.test(pwd)) return 'Password must contain at least 1 special character.';
+  return null;
+}
 
 export default function RegisterPage() {
   const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const subjects = [];
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -15,19 +28,29 @@ export default function RegisterPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+
+    const pwdError = validatePassword(password);
+    if (pwdError) {
+      setError(pwdError);
       return;
     }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+
     setLoading(true);
+    const delay = new Promise((resolve) => setTimeout(resolve, 2000));
     try {
       const res = await authApi.register(name, email, password, subjects);
+      await delay;
       if (res.success) {
         router.push('/');
       } else {
         setError(res.message || 'Registration failed');
       }
     } catch (err) {
+      await delay;
       const data = err.response?.data;
       const msg = data?.errors?.[0]?.msg || data?.message || 'Could not reach the server.';
       setError(msg);
@@ -80,37 +103,80 @@ export default function RegisterPage() {
             <label className="label" htmlFor="password">
               Password
             </label>
-            <input
-              id="password"
-              className="input"
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 6 characters"
-            />
+            <div style={{ position: 'relative' }}>
+              <input
+                id="password"
+                className="input"
+                type={showPassword ? 'text' : 'password'}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter a strong password"
+                style={{ paddingRight: '44px' }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                style={{
+                  position: 'absolute',
+                  right: '10px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'var(--color-text-soft)',
+                  padding: '0',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+              </button>
+            </div>
           </div>
 
-          {/* <div className="form-row">
-            <label className="label">Subjects you're interested in</label>
-            <span className="label-hint">Optional — you can change this later in your profile.</span>
-            <div className="chip-group">
-              {SUBJECTS.map(s => (
-                <button
-                  key={s}
-                  type="button"
-                  className={`chip ${subjects.includes(s) ? 'active' : ''}`}
-                  onClick={() => toggleSubject(s)}
-                >
-                  {subjects.includes(s) ? '✓ ' : ''}{s}
-                </button>
-              ))}
+          <div className="form-row">
+            <label className="label" htmlFor="confirmPassword">
+              Confirm password
+            </label>
+            <div style={{ position: 'relative' }}>
+              <input
+                id="confirmPassword"
+                className="input"
+                type={showConfirmPassword ? 'text' : 'password'}
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter your password"
+                style={{ paddingRight: '44px' }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                style={{
+                  position: 'absolute',
+                  right: '10px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'var(--color-text-soft)',
+                  padding: '0',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                {showConfirmPassword ? <EyeOffIcon /> : <EyeIcon />}
+              </button>
             </div>
-          </div> */}
+          </div>
 
           <button type="submit" className="btn" style={{ width: '100%' }} disabled={loading}>
-            {loading ? 'Creating account…' : 'Create account'}
+            {loading ? <><span className="btn-spinner" />Creating account…</> : 'Create account'}
           </button>
         </form>
 

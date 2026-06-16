@@ -2,6 +2,7 @@ services:
   # Frontend container
   frontend:
     build: ./frontend
+    command: npm run dev
     ports:
       - "8080:3000"
     volumes:
