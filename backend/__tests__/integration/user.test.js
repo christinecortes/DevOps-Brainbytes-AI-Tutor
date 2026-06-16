@@ -12,7 +12,7 @@ beforeEach(async () => {
   const res = await request(app).post('/api/auth/register').send({
     name: 'Alice',
     email: 'alice@example.com',
-    password: 'password123',
+    password: 'Password123!',
   });
   token = res.body.token;
 });

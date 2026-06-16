@@ -8,7 +8,7 @@ const API_URL = process.env.API_URL || 'http://localhost:3001';
 // Faster than the UI registration flow; lets auth-dependent tests focus on what they test.
 async function createTestUser(overrides = {}) {
   const email = `e2e_${Date.now()}@test.com`;
-  const user = { name: 'E2E Tester', email, password: 'password123', ...overrides };
+  const user = { name: 'E2E Tester', email, password: 'Password123!', ...overrides };
 
   const res = await fetch(`${API_URL}/api/auth/register`, {
     method: 'POST',

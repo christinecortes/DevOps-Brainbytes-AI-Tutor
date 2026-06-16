@@ -32,14 +32,14 @@ function SignedInHome({ user, prefs }) {
 
       <section className="card-grid" style={{ marginBottom: 20 }}>
         <Link href="/chat">
-          <a className="card" style={styles.actionCard}>
+          <a className="card card-clickable" style={styles.actionCard}>
             <div style={styles.actionIcon}>💬</div>
             <h3 style={{ marginBottom: 4 }}>Start a chat</h3>
             <p style={styles.actionText}>Ask any question — math, science, history, or general.</p>
           </a>
         </Link>
         <Link href="/dashboard">
-          <a className="card" style={styles.actionCard}>
+          <a className="card card-clickable" style={styles.actionCard}>
             <div style={styles.actionIcon}>📈</div>
             <h3 style={{ marginBottom: 4 }}>See your progress</h3>
             <p style={styles.actionText}>
@@ -48,7 +48,7 @@ function SignedInHome({ user, prefs }) {
           </a>
         </Link>
         <Link href="/profile">
-          <a className="card" style={styles.actionCard}>
+          <a className="card card-clickable" style={styles.actionCard}>
             <div style={styles.actionIcon}>⚙️</div>
             <h3 style={{ marginBottom: 4 }}>Personalize</h3>
             <p style={styles.actionText}>
@@ -58,7 +58,7 @@ function SignedInHome({ user, prefs }) {
         </Link>
       </section>
 
-      <section className="card">
+      <section className="card" style={{ background: '#fffbeb' }}>
         <h3>Today&apos;s tip 💡</h3>
         <p style={{ margin: 0, color: '#4b5563', lineHeight: 1.6 }}>
           A 25-minute focused study burst followed by a 5-minute break (the Pomodoro Technique) is
@@ -147,8 +147,6 @@ const styles = {
   actionCard: {
     display: 'block',
     textAlign: 'left',
-    cursor: 'pointer',
-    transition: 'transform 0.15s ease, box-shadow 0.15s ease',
   },
   actionIcon: { fontSize: 28, marginBottom: 6 },
   actionText: { color: '#6b7280', margin: 0, fontSize: 14, lineHeight: 1.5 },
