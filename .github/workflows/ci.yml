@@ -10,6 +10,7 @@ on:
 permissions:
   contents: read
   issues: write
+  pull-requests: read
 
 
 jobs:
@@ -20,9 +21,9 @@ jobs:
     name: Detect changed paths
     runs-on: ubuntu-latest
     outputs:
-      frontend: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.frontend }}
-      backend: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.backend }}
-      e2e: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.e2e }}
+      frontend: ${{ steps.set-outputs.outputs.frontend }}
+      backend: ${{ steps.set-outputs.outputs.backend }}
+      e2e: ${{ steps.set-outputs.outputs.e2e }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -35,6 +36,18 @@ jobs:
               - 'backend/**'
             e2e:
               - 'e2e/**'
+      - name: Set outputs (workflow_dispatch always runs everything)
+        id: set-outputs
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "e2e=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "frontend=${{ steps.filter.outputs.frontend }}" >> "$GITHUB_OUTPUT"
+            echo "backend=${{ steps.filter.outputs.backend }}" >> "$GITHUB_OUTPUT"
+            echo "e2e=${{ steps.filter.outputs.e2e }}" >> "$GITHUB_OUTPUT"
+          fi
 
 
   # Lint: runs once per Node version in the matrix.
