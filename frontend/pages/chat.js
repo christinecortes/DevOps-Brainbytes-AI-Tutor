@@ -66,19 +66,6 @@ export default function ChatPage() {
 
   // On mount: fetch sessions, pick the active one
   useEffect(() => {
-    window.scrollTo(0, 0);
-    const apply = () => {
-      document.body.style.overflow = window.innerHeight >= 500 ? 'hidden' : '';
-    };
-    apply();
-    window.addEventListener('resize', apply);
-    return () => {
-      window.removeEventListener('resize', apply);
-      document.body.style.overflow = '';
-    };
-  }, []);
-
-  useEffect(() => {
     if (!ready) return;
     (async () => {
       const list = await refreshSessions();
@@ -191,7 +178,13 @@ export default function ChatPage() {
       ]);
     } finally {
       setIsTyping(false);
-      if (inputRef.current) inputRef.current.focus();
+      if (inputRef.current) {
+        if (window.innerWidth >= 768) {
+          inputRef.current.focus();
+        } else {
+          inputRef.current.blur();
+        }
+      }
     }
   }
 
