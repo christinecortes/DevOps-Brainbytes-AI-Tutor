@@ -573,6 +573,33 @@ jobs:
           if-no-files-found: ignore
 
 
+  # CI Complete: single always-runs job used as the required status check in branch protection.
+  # Passes if all upstream jobs passed or were skipped; fails if any failed or were cancelled.
+  # This avoids the GitHub matrix+path-filter bug where skipped jobs report an unresolved name.
+  ci-complete:
+    name: CI Complete
+    runs-on: ubuntu-latest
+    needs: [lint, security, test-frontend, test-backend, build]
+    if: always()
+    steps:
+      - name: Check all required jobs passed or were skipped
+        run: |
+          results=(
+            "${{ needs.lint.result }}"
+            "${{ needs.security.result }}"
+            "${{ needs.test-frontend.result }}"
+            "${{ needs.test-backend.result }}"
+            "${{ needs.build.result }}"
+          )
+          for result in "${results[@]}"; do
+            if [[ "$result" == "failure" || "$result" == "cancelled" ]]; then
+              echo "A required job failed or was cancelled."
+              exit 1
+            fi
+          done
+          echo "All required jobs passed or were skipped."
+
+
   # Notify: write a failure summary and open a GitHub issue on main branch failures.
   # Runs once after all jobs complete.
   notify:
