@@ -425,6 +425,7 @@ jobs:
           PORT: 3001
           MONGO_URI: mongodb://localhost:27017/brainbytes_e2e
           JWT_SECRET: ci-test-jwt-secret-not-for-production
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
 
       - name: Build and start frontend server
         working-directory: ./frontend
