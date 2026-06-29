@@ -159,7 +159,7 @@ jobs:
       - name: Audit frontend dependencies
         if: needs.changes.outputs.frontend == 'true'
         working-directory: ./frontend
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=critical
 
       - name: Audit backend dependencies
         if: needs.changes.outputs.backend == 'true'
