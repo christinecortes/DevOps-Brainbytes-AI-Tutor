@@ -51,7 +51,9 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText(/email/i), 'bad@test.com');
     await user.type(screen.getByLabelText('Password'), 'wrongpass');
     await user.click(screen.getByRole('button', { name: /log in/i }));
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() => expect(screen.getByText('Invalid credentials')).toBeInTheDocument());
   });
 
@@ -62,7 +64,9 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText(/email/i), 'test@test.com');
     await user.type(screen.getByLabelText('Password'), 'password123');
     await user.click(screen.getByRole('button', { name: /log in/i }));
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() => expect(screen.getByText('Server unavailable')).toBeInTheDocument());
   });
 
@@ -73,7 +77,9 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText(/email/i), 'test@test.com');
     await user.type(screen.getByLabelText('Password'), 'password123');
     await user.click(screen.getByRole('button', { name: /log in/i }));
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/'));
   });
 
@@ -84,7 +90,9 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText(/email/i), 'test@test.com');
     await user.type(screen.getByLabelText('Password'), 'password123');
     await user.click(screen.getByRole('button', { name: /log in/i }));
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() => expect(screen.getByText('Login failed')).toBeInTheDocument());
   });
 
@@ -95,7 +103,9 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText(/email/i), 'test@test.com');
     await user.type(screen.getByLabelText('Password'), 'password123');
     await user.click(screen.getByRole('button', { name: /log in/i }));
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() =>
       expect(screen.getByText(/could not reach the server/i)).toBeInTheDocument()
     );
@@ -109,7 +119,9 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText(/email/i), 'test@test.com');
     await user.type(screen.getByLabelText('Password'), 'password123');
     await user.click(screen.getByRole('button', { name: /log in/i }));
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/chat'));
   });
 
