@@ -38,7 +38,7 @@
   - The backend `MONGO_URI` is provided by Railway's internal MongoDB connection string, injected automatically
   - The frontend `NEXT_PUBLIC_API_URL` is set to the Railway backend public URL; since Next.js bakes this value in at build time, changing it requires a redeploy of the frontend service
   - `GROQ_API_KEY` and `JWT_SECRET` are configured as environment secrets in the Railway backend service settings
-- **Deployment Trigger:** Automatic — any push to the `main` branch causes Railway to rebuild and redeploy the affected service(s) without manual intervention
+- **Deployment Trigger:** Pipeline-controlled — after a merge to `main` causes `ci.yml` to complete successfully, the separate `deploy.yml` workflow fires automatically and issues `railway redeploy` for both services via the Railway CLI. Railway auto-deploy is disabled; the pipeline is the sole deploy trigger
 
 ## Deployment Procedure
 
@@ -68,7 +68,7 @@
 
 7. **Merge into `main`** after the PR is approved and the `ci-complete` status check passes.
 
-8. **Railway auto-deploys.** Railway detects the push to `main` and triggers a rebuild and redeploy of the changed service(s). No manual action is needed. Monitor the Railway dashboard to confirm the deployment completes.
+8. **`deploy.yml` triggers Railway.** Once `ci.yml` completes with success on `main`, the `deploy.yml` workflow fires automatically via `workflow_run` and runs `railway redeploy --service frontend --yes` and `railway redeploy --service backend --yes`. Monitor the **Deploy to Railway** workflow run in the Actions tab, then confirm the deployment completes in the Railway dashboard.
 
 ## Verification Steps
 
@@ -82,25 +82,44 @@
 
 ## Rollback Procedure
 
-Railway does not have a one-click rollback in this project's current setup. To revert a bad production deployment:
+There are two rollback paths depending on urgency.
 
-1. **Identify the last known good commit** on `main`:
+### Option A — Railway dashboard (fastest, no CI run required)
+
+Use when a production incident is actively impacting users and speed is critical.
+
+1. Open the Railway dashboard and select the BrainBytes project.
+2. Click the affected service (Frontend or Backend).
+3. Click the **Deployments** tab.
+4. Locate the last known-good deployment by timestamp and commit SHA.
+5. Click the three-dot menu (⋯) on that deployment row and click **Redeploy**.
+6. Railway performs a zero-downtime swap back to the previous build.
+7. Verify recovery using the health endpoint and browser (see Verification Steps above).
+8. Open a GitHub issue documenting what was rolled back and why.
+
+### Option B — Git revert (preferred for planned reversals, goes through CI)
+
+Use when speed is not critical and the change should be audited in git history.
+
+1. Identify the bad commit:
    ```bash
    git log origin/main --oneline
    ```
 
-2. **Create a revert commit** for the problematic change:
+2. Create a revert commit on `development`:
    ```bash
+   git checkout development
    git revert <bad-commit-sha>
-   git push origin main
+   git push origin development
    ```
-   This creates a new commit that undoes the change and triggers a fresh Railway deployment automatically.
 
-3. **Monitor Railway** to confirm the reverted deployment completes and all services return to a healthy state.
+3. Open a pull request from `development` → `main`. Wait for `ci-complete` to pass.
 
-4. **Verify** using the same steps listed in the Verification section above.
+4. Merge the PR. `deploy.yml` fires automatically and Railway redeploys.
 
-> Avoid `git reset --hard` on `main` — it rewrites shared history and can break other contributors' local branches. Always prefer `git revert` for a clean, auditable rollback.
+5. Verify recovery using the Verification Steps above.
+
+> Avoid `git reset --hard` or `git push --force` on `main` — these rewrite shared history and bypass the CI gate. Always prefer `git revert`.
 
 ## Troubleshooting
 

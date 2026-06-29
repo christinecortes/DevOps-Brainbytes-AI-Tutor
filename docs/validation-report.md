@@ -43,6 +43,8 @@
 
   ![Alt text](../assets/test-scenario-3.2-evidence.png)
 
+> **Note — behavior change with current pipeline:** The pipeline has since been updated to include a separate `deploy.yml` workflow triggered by `workflow_run`. In the current architecture, any successful `ci.yml` run on `main` — including documentation-only changes like those in this scenario — will trigger `deploy.yml` to fire and issue `railway redeploy` for both services. Railway would rebuild from the same source code (no application files changed), so the production state is unaffected, but the redeploy will still run. This is a known minor overhead of the `workflow_run` approach, which does not have access to path filter outputs from the triggering workflow.
+
 ---
 
 ## Deployment Validation
