@@ -245,7 +245,10 @@ export default function ProfilePage() {
             style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 160 }}
           >
             {saving ? (
-              <><span className="btn-spinner" />Saving…</>
+              <>
+                <span className="btn-spinner" />
+                Saving…
+              </>
             ) : (
               <>
                 <svg

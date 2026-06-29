@@ -93,7 +93,9 @@ describe('RegisterPage', () => {
     authApi.register.mockResolvedValue({ success: false, message: 'Email already in use' });
     render(<RegisterPage />);
     await fillAndSubmit();
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() => expect(screen.getByText('Email already in use')).toBeInTheDocument());
   });
 
@@ -102,7 +104,9 @@ describe('RegisterPage', () => {
     authApi.register.mockRejectedValue({ response: { data: { message: 'Server error' } } });
     render(<RegisterPage />);
     await fillAndSubmit();
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() => expect(screen.getByText('Server error')).toBeInTheDocument());
   });
 
@@ -113,7 +117,9 @@ describe('RegisterPage', () => {
     });
     render(<RegisterPage />);
     await fillAndSubmit();
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() => expect(screen.getByText('Email is already in use')).toBeInTheDocument());
   });
 
@@ -122,7 +128,9 @@ describe('RegisterPage', () => {
     authApi.register.mockRejectedValue(new Error('Network error'));
     render(<RegisterPage />);
     await fillAndSubmit();
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() =>
       expect(screen.getByText(/could not reach the server/i)).toBeInTheDocument()
     );
@@ -133,7 +141,9 @@ describe('RegisterPage', () => {
     authApi.register.mockResolvedValue({ success: true });
     render(<RegisterPage />);
     await fillAndSubmit();
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/'));
   });
 

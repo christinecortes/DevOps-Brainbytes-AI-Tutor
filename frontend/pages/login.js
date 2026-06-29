@@ -98,7 +98,14 @@ export default function LoginPage() {
           </div>
 
           <button type="submit" className="btn" style={{ width: '100%' }} disabled={loading}>
-            {loading ? <><span className="btn-spinner" />Logging in…</> : 'Log in'}
+            {loading ? (
+              <>
+                <span className="btn-spinner" />
+                Logging in…
+              </>
+            ) : (
+              'Log in'
+            )}
           </button>
         </form>
 
