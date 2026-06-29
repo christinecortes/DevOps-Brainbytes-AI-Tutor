@@ -675,7 +675,7 @@ jobs:
 
     steps:
       - name: Install Railway CLI
-        run: npm install -g @railway/cli@3.12.3
+        run: npm install -g @railway/cli@latest
 
       - name: Redeploy frontend service
         if: needs.changes.outputs.frontend == 'true'
