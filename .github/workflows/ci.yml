@@ -662,9 +662,8 @@ jobs:
           if-no-files-found: ignore
 
 
-  # 10. Deploy: Uses the Railway CLI to actively trigger redeployment of changed services
-  # after every successful build on main. The pipeline is the controller of
-  # when production is updated — Railway does not poll passively.
+  # 10. Deploy: Triggers Railway to redeploy changed services by pulling the latest
+  # commit from the connected GitHub branch.
   deploy:
     name: Deploy to Railway
     runs-on: ubuntu-latest
@@ -675,34 +674,30 @@ jobs:
       needs.build.result == 'success'
 
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
       - name: Install Railway CLI
-        run: npm install -g @railway/cli@latest
+        run: npm install -g @railway/cli@3.12.3
 
-      - name: Deploy frontend service
+      - name: Redeploy frontend service
         if: needs.changes.outputs.frontend == 'true'
-        working-directory: ./frontend
-        run: railway up --service frontend --detach
+        run: railway redeploy --service frontend --yes
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
 
-      - name: Deploy backend service
+      - name: Redeploy backend service
         if: needs.changes.outputs.backend == 'true'
-        working-directory: ./backend
-        run: railway up --service backend --detach
+        run: railway redeploy --service backend --yes
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
 
       - name: Write deploy summary
+        if: always()
         run: |
-          echo "## Deployment Triggered" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Deployment" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Commit:** \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **GHCR images:** \`ghcr.io/${{ github.repository_owner }}/brainbytes-{frontend,backend}:${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Railway CLI deploy triggered for changed services." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Railway redeploy triggered for changed services." >> "$GITHUB_STEP_SUMMARY"
 
 
   # 11. CI Gate: Single always-runs job used as the required status check in branch
