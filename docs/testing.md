@@ -89,17 +89,22 @@
 
 ### Security Tests
 
-- **Tools:** `npm audit` (built into npm)
+- **Tools:** Gitleaks (`gitleaks/gitleaks-action@v2`), `npm audit`, Trivy (`aquasecurity/trivy-action`)
 - **Coverage:**
-  - Scans all transitive dependencies in `frontend/package.json` and `backend/package.json` against the npm advisory database for known CVEs
-  - Flags any vulnerability with a severity of `high` or `critical`
-  - The `lint` job in CI additionally scans committed source files for text patterns that resemble hardcoded API keys or credentials, and flags any file larger than 5 MB that may be an accidental binary or build artifact commit
+  - **Secret scanning (Gitleaks):** Scans the full git history for leaked credentials on every push and pull request. Runs unconditionally, independent of path filtering. A detected credential fails the job and blocks the `build` job from running.
+  - **Dependency audit (`npm audit`):** Scans all transitive dependencies in `frontend/package.json` and `backend/package.json` against the npm advisory database. Frontend uses `--audit-level=critical`; backend uses `--audit-level=high`.
+  - **Container image scanning (Trivy):** After each Docker image is pushed to GHCR in the `build` job, Trivy scans it for CRITICAL and HIGH CVEs in both OS packages and application dependencies. Results are uploaded as the `trivy-scan-results` artifact (retained 7 days).
+  - Large files over 5 MB are flagged as warnings by the `lint` job.
 - **Execution:**
   ```bash
-  # Run manually from either service directory
+  # Dependency audit — run manually from either service directory
   npm audit --audit-level=high
+
+  # Container scan — run locally against a built image
+  docker build -t brainbytes-backend ./backend
+  docker run --rm aquasec/trivy image brainbytes-backend
   ```
-  This runs automatically in CI as the `security` job on every push and pull request, before tests begin.
+  Gitleaks, `npm audit`, and Trivy all run automatically in CI on every push and pull request.
 
 ---
 
@@ -122,7 +127,7 @@
 
 ## Test Automation
 
-- **Integration with CI/CD:** All test categories run automatically in the GitHub Actions `ci.yml` pipeline on every push and pull request. Path filtering in the `changes` job ensures that only tests for the modified service(s) are executed, avoiding unnecessary runtime when a change is isolated to one area.
+- **Integration with CI/CD:** All test categories run automatically in the GitHub Actions `ci.yml` pipeline on every push and pull request. Path filtering in the `changes` job ensures that only tests for the modified service(s) are executed, avoiding unnecessary runtime when a change is isolated to one area. E2E and performance tests in CI run against the actual Docker images pushed to GHCR in the `build` job — ensuring the test environment matches the production container.
 - **Frequency:**
   - On every push to `main` or `development`
   - On every pull request targeting `main` or `development`

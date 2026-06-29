@@ -2,11 +2,11 @@
 
 ## Overview
 
-BrainBytes is a multi-container AI tutoring application composed of three services: a Next.js frontend, an Express.js backend API, and a MongoDB database. These services are containerized with Docker and orchestrated locally using Docker Compose. In production, all three services are hosted on Railway.app and deployed automatically via a GitHub Actions CI/CD pipeline triggered on every push to the `main` branch.
+BrainBytes is a multi-container AI tutoring application composed of three services: a Next.js frontend, an Express.js backend API, and a MongoDB database. These services are containerized with Docker and orchestrated locally using Docker Compose. In production, all three services are hosted on Railway.app. Two separate GitHub Actions workflows handle CI and CD: `ci.yml` validates every push and pull request, and `deploy.yml` triggers a Railway redeploy only after CI passes on `main`.
 
 ## Architecture Diagram
 
-![Alt text](../assets/ci-cd-system-architecture-diagram.png)
+![Alt text](../assets/ci-cd-system-architecture-diagram-v2.png)
 
 ## Components
 
@@ -14,7 +14,7 @@ BrainBytes is a multi-container AI tutoring application composed of three servic
 
 - **Repository:** `https://github.com/christinecortes/DevOps-Brainbytes-AI-Tutor`
 - **Branch Structure:**
-  - `main` — Production-ready code; any push triggers an automatic Railway deployment
+  - `main` — Production-ready code; merging here triggers the `deploy.yml` workflow, which actively issues a `railway redeploy` command after CI passes (Railway auto-deploy is disabled — the pipeline is the sole deploy trigger)
   - `development` — Active integration branch; all feature work is merged and verified here before reaching `main`
   - `feature/*` — Individual feature branches, always branched from and targeting `development`
   - `fix/*` — Bug fix branches targeting `development`
@@ -29,17 +29,24 @@ BrainBytes is a multi-container AI tutoring application composed of three servic
 
 - **Platform:** GitHub Actions
 - **Workflow Files:**
-  - `.github/workflows/ci.yml` — Full pipeline covering code quality, automated testing, Docker image validation, end-to-end tests, performance tests, unified status gate, and failure notification
-- **Pipeline Stages:**
+  - `.github/workflows/ci.yml` — Full CI pipeline covering secret scanning, code quality, automated testing, Docker image build and push, container scanning, end-to-end tests, performance tests, unified status gate, and failure notification
+  - `.github/workflows/deploy.yml` — CD workflow triggered by `workflow_run` when `ci.yml` completes successfully on `main`; issues `railway redeploy` for both services and opens a GitHub issue if the deploy itself fails
+- **Pipeline Stages (ci.yml):**
   1. **Changes Detection** — Path filtering identifies which service(s) changed so unaffected jobs are skipped
-  2. **Lint** — ESLint and Prettier checks across Node.js 18, 20, and 22
-  3. **Security Audit** — `npm audit` dependency vulnerability scan for both services
-  4. **Unit & Integration Tests** — Jest test suites for frontend and backend (backend spins up a real MongoDB service container)
-  5. **Docker Build Validation** — Builds Docker images for changed services locally to confirm they compile; no image is pushed to a registry
-  6. **E2E Tests** — Playwright browser automation tests against a locally running full-stack application inside the CI runner
-  7. **Performance Tests** — Autocannon HTTP load test against the backend API
-  8. **CI Complete** — Unified gate job that aggregates all required job results; used as the branch protection status check
-  9. **Notify** — Opens a GitHub issue automatically if the pipeline fails on `main`
+  2. **Secret Scan** — Gitleaks scans the full git history for leaked credentials on every run, unconditionally
+  3. **Lint** — ESLint and Prettier checks across Node.js 18, 20, and 22; hard failures block all downstream jobs
+  4. **Security Audit** — `npm audit` dependency vulnerability scan for both services
+  5. **Unit & Integration Tests** — Jest test suites for frontend and backend (backend spins up a real `mongo:7` service container)
+  6. **Docker Build, Push & Scan** — Builds Docker images, pushes them to GitHub Container Registry (GHCR) with commit-SHA tags, then scans each image with Trivy for CRITICAL/HIGH CVEs
+  7. **E2E Tests** — Playwright browser automation tests against the actual GHCR Docker images pulled and run on the CI runner
+  8. **Performance Tests** — Autocannon HTTP load test against the Dockerized backend
+  9. **CI Complete** — Unified gate job that aggregates all required job results; used as the branch protection status check
+  10. **Notify** — Opens a GitHub issue automatically if the pipeline fails on `main`
+- **Deploy Stage (deploy.yml):**
+  - Triggers via `workflow_run` after `ci.yml` completes with `conclusion == 'success'` on `main`
+  - Runs `railway redeploy --service frontend --yes` and `railway redeploy --service backend --yes` via the Railway CLI
+  - Can also be triggered manually via `workflow_dispatch` for emergency redeployments
+  - Opens a GitHub issue labeled `deploy-failure` if the Railway redeploy step fails
 
 ### 3. Cloud Infrastructure
 
@@ -60,19 +67,20 @@ BrainBytes is a multi-container AI tutoring application composed of three servic
 
 1. A developer pushes code or opens a pull request on GitHub.
 2. GitHub Actions triggers `ci.yml`. The `changes` job runs first, using path filtering to set boolean flags (`frontend`, `backend`, `e2e`) that control which downstream jobs execute.
-3. `lint` and `security` run in parallel across a Node.js version matrix (18, 20, 22). Both are non-blocking — they emit warnings rather than hard-failing, keeping the pipeline informative without blocking progress on minor style issues.
-4. If lint passes, `test-frontend` and `test-backend` run in parallel for their respective changed services. The backend test job spins up a `mongo:7` service container so integration tests hit a real database.
-5. Once tests pass, the `build` job validates that the Docker image for each changed service compiles successfully. No image is pushed to a registry during CI.
-6. After a successful build, `e2e` tests run by spinning up the full frontend and backend stack inside the CI runner and executing Playwright tests against them in a Chromium browser.
+3. `secret-scan` runs unconditionally using Gitleaks against the full git history. `lint` and `security` run in parallel across a Node.js version matrix (18, 20, 22). Lint failures are hard errors that block all downstream jobs.
+4. If lint passes, `test-frontend` and `test-backend` run in parallel for their respective changed services. The backend test job spins up a `mongo:7` service container so integration tests hit a real database. `JWT_SECRET` is injected from the `CI_JWT_SECRET` GitHub repository secret.
+5. Once tests pass, the `build` job builds Docker images for changed services, pushes them to GitHub Container Registry (GHCR) with commit-SHA tags for immutable traceability, then scans each pushed image with Trivy for CRITICAL and HIGH severity CVEs.
+6. After a successful build, `e2e` tests pull the GHCR images pushed in step 5 and run them as Docker containers on the CI runner using host networking, then execute Playwright tests against them in a headless Chromium browser.
 7. The `ci-complete` job collects the exit status of all required jobs. Any failure or cancellation causes `ci-complete` to fail, which blocks PR merges via the branch protection rule.
-8. On a push to `main`, Railway detects the change and automatically rebuilds and redeploys the affected service(s). No manual action is needed.
-9. If any job fails on `main`, the `notify` job creates a GitHub issue labeled `ci-failure` containing the commit SHA, branch, actor, and a direct link to the failed run.
+8. When CI completes successfully on `main`, the separate `deploy.yml` workflow fires automatically via the `workflow_run` trigger and runs `railway redeploy` for both services. Railway auto-deploy is disabled — `deploy.yml` is the sole deployment trigger.
+9. If any job fails on `main`, the `notify` job creates a GitHub issue labeled `ci-failure` containing the commit SHA, branch, actor, and a direct link to the failed run. If the Railway redeploy in `deploy.yml` fails, a separate `deploy-failure` issue is created.
 
 ## Security Considerations
 
-- **Secrets Management:** API keys (`GROQ_API_KEY`), the JWT signing secret (`JWT_SECRET`), and the database connection string (`MONGO_URI`) are never committed to the repository. In CI, `JWT_SECRET` uses a non-production placeholder scoped to the test environment. In production, all secrets are stored in Railway's per-service environment variable settings.
-- **Dependency Auditing:** The `security` job runs `npm audit --audit-level=high` on every pipeline execution for both the frontend and backend, flagging high-severity CVEs in third-party packages.
-- **Hardcoded Secret Scanning:** The `lint` job scans committed files for patterns that resemble hardcoded API keys or credentials, and flags any file larger than 5 MB that may be an accidental binary commit.
+- **Secrets Management:** API keys (`GROQ_API_KEY`), the JWT signing secret (`JWT_SECRET`), and the database connection string (`MONGO_URI`) are never committed to the repository. In CI, `JWT_SECRET` is injected from the `CI_JWT_SECRET` GitHub repository secret. In production, all secrets are stored in Railway's per-service environment variable settings. Railway deploy credentials (`RAILWAY_TOKEN`, `RAILWAY_PROJECT_ID`) are stored as GitHub repository secrets and used only by `deploy.yml`.
+- **Dependency Auditing:** The `security` job runs `npm audit --audit-level=critical` for the frontend and `--audit-level=high` for the backend on every pipeline execution, flagging high/critical CVEs in third-party packages.
+- **Secret Scanning:** The `secret-scan` job runs Gitleaks (`gitleaks/gitleaks-action@v2`) against the full git history on every push and pull request, detecting leaked credentials across all commits regardless of path filtering. Large files (over 5 MB) are flagged as warnings by the `lint` job.
+- **Container Image Scanning:** The `build` job runs Trivy (`aquasecurity/trivy-action`) against every Docker image pushed to GHCR, scanning for CRITICAL and HIGH severity CVEs in both OS packages and application dependencies. Scan results are uploaded as artifacts.
 - **Authentication:** User sessions are protected with JWT tokens signed with `JWT_SECRET`. Passwords are hashed with `bcryptjs` before being stored in MongoDB; plaintext passwords are never persisted.
 - **Rate Limiting:** The backend uses `express-rate-limit` to protect API endpoints from brute-force and abuse.
 - **Input Validation:** All user-facing endpoints use `express-validator` to sanitize and validate incoming request data before it reaches business logic.
