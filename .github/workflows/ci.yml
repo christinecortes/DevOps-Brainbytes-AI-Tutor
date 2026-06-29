@@ -11,12 +11,12 @@ permissions:
   contents: read
   issues: write
   pull-requests: read
-
+  packages: write
 
 jobs:
 
-  # Detect which parts of the codebase changed so downstream jobs can skip irrelevant work.
-  # workflow_dispatch always returns 'true' for all filters (manual run = full pipeline).
+  # 1. Path Filter: Detect which parts of the codebase changed so downstream jobs can skip
+  # irrelevant work. workflow_dispatch forces all filters to true.
   changes:
     name: Detect changed paths
     runs-on: ubuntu-latest
@@ -42,17 +42,35 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "frontend=true" >> "$GITHUB_OUTPUT"
             echo "backend=true" >> "$GITHUB_OUTPUT"
-            echo "e2e=true" >> "$GITHUB_OUTPUT"
+            echo "e2e=true"      >> "$GITHUB_OUTPUT"
           else
             echo "frontend=${{ steps.filter.outputs.frontend }}" >> "$GITHUB_OUTPUT"
-            echo "backend=${{ steps.filter.outputs.backend }}" >> "$GITHUB_OUTPUT"
-            echo "e2e=${{ steps.filter.outputs.e2e }}" >> "$GITHUB_OUTPUT"
+            echo "backend=${{ steps.filter.outputs.backend }}"   >> "$GITHUB_OUTPUT"
+            echo "e2e=${{ steps.filter.outputs.e2e }}"           >> "$GITHUB_OUTPUT"
           fi
 
 
-  # Lint: runs once per Node version in the matrix.
-  # Skipped entirely when only e2e files change.
-  # Individual steps skip frontend or backend linting based on what actually changed.
+  # 2. Secret Scan: Gitleaks scans the full git history for leaked credentials on every run.
+  # Runs unconditionally so no committed secret is ever skipped by path filters.
+  secret-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+
+  # 3. Lint: ESLint + Prettier across the Node matrix. Failures block all downstream
+  # jobs — the || echo fallback has been removed so style violations are hard
+  # errors, not warnings.
   lint:
     name: Lint & Format (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
@@ -91,24 +109,24 @@ jobs:
       - name: Lint frontend
         if: needs.changes.outputs.frontend == 'true'
         working-directory: ./frontend
-        run: npm run lint || echo "::warning::Frontend lint issues found — review before merging"
+        run: npm run lint
 
       - name: Lint backend
         if: needs.changes.outputs.backend == 'true'
         working-directory: ./backend
-        run: npm run lint || echo "::warning::Backend lint issues found — review before merging"
+        run: npm run lint
 
       - name: Check frontend formatting
         if: needs.changes.outputs.frontend == 'true'
         working-directory: ./frontend
-        run: npm run format:check || echo "::warning::Frontend formatting issues found"
+        run: npm run format:check
 
       - name: Check backend formatting
         if: needs.changes.outputs.backend == 'true'
         working-directory: ./backend
-        run: npm run format:check || echo "::warning::Backend formatting issues found"
+        run: npm run format:check
 
-      - name: Scan for large files and hardcoded secrets
+      - name: Flag large files
         run: |
           find . \
             -not -path './.git/*' \
@@ -116,18 +134,10 @@ jobs:
             -size +5M \
             | while read -r f; do echo "::warning::Large file detected: $f"; done
 
-          grep -rEn \
-            --include="*.js" --include="*.ts" \
-            '(password|secret|api_key|apikey)\s*[:=]\s*["'"'"'][^"'"'"']{8,}["'"'"']' \
-            --exclude-dir=node_modules --exclude-dir=.git . \
-            && echo "::warning::Potential hardcoded credential detected — use environment variables" \
-            || true
 
-
-  # Security: dependency vulnerability audit, runs once per Node version.
-  # Skipped when only e2e files change.
+  # 4. Security (Dependecy Audit): npm audit at high severity across the Node matrix.
   security:
-    name: Security Scan (Node ${{ matrix.node-version }})
+    name: Dependency Audit (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: changes
@@ -149,30 +159,28 @@ jobs:
       - name: Audit frontend dependencies
         if: needs.changes.outputs.frontend == 'true'
         working-directory: ./frontend
-        run: npm audit --audit-level=high || echo "::warning::Frontend vulnerabilities found"
+        run: npm audit --audit-level=high
 
       - name: Audit backend dependencies
         if: needs.changes.outputs.backend == 'true'
         working-directory: ./backend
-        run: npm audit --audit-level=high || echo "::warning::Backend vulnerabilities found"
+        run: npm audit --audit-level=high
 
       - name: Write security summary
         run: |
-          echo "## Security Scan (Node ${{ matrix.node-version }})" >> "$GITHUB_STEP_SUMMARY"
-          echo "Dependency audits completed for relevant packages." >> "$GITHUB_STEP_SUMMARY"
-          echo "Review any warnings above for high/critical vulnerabilities." >> "$GITHUB_STEP_SUMMARY"
+          echo "## Dependency Audit (Node ${{ matrix.node-version }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "Audits completed. No high/critical vulnerabilities found." >> "$GITHUB_STEP_SUMMARY"
 
 
-  # Frontend tests: Jest + React Testing Library.
-  # Only runs when frontend files change. No MongoDB needed.
+  # 5. Frontend Tests: Jest + React Testing Library. Only runs after lint succeeds (not just
+  # after lint does not fail — skipped lint also blocks tests).
   test-frontend:
     name: Frontend Tests (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: [changes, lint]
     if: |
-      always() &&
-      needs.lint.result != 'failure' &&
+      needs.lint.result == 'success' &&
       needs.changes.outputs.frontend == 'true'
     strategy:
       fail-fast: false
@@ -215,20 +223,18 @@ jobs:
         if: always()
         run: |
           echo "## Frontend Test Results (Node ${{ matrix.node-version }})" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Frontend unit tests completed" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Coverage report uploaded as artifact \`frontend-coverage-node-${{ matrix.node-version }}\` (7-day retention)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Coverage report: \`frontend-coverage-node-${{ matrix.node-version }}\` (7-day retention)" >> "$GITHUB_STEP_SUMMARY"
 
 
-  # Backend tests: unit + integration tests against a real MongoDB test database.
-  # Only runs when backend files change.
+  # 6. Backend Tests: Jest unit + integration tests against a real MongoDB 7 service container.
+  # JWT_SECRET is injected from a GitHub repository secret.
   test-backend:
     name: Backend Tests (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: [changes, lint]
     if: |
-      always() &&
-      needs.lint.result != 'failure' &&
+      needs.lint.result == 'success' &&
       needs.changes.outputs.backend == 'true'
     strategy:
       fail-fast: false
@@ -272,7 +278,7 @@ jobs:
         env:
           NODE_ENV: test
           MONGO_URI: mongodb://localhost:27017/brainbytes_test
-          JWT_SECRET: ci-test-jwt-secret-not-for-production
+          JWT_SECRET: ${{ secrets.CI_JWT_SECRET }}
           PORT: 3001
 
       - name: Upload backend coverage report
@@ -287,23 +293,24 @@ jobs:
         if: always()
         run: |
           echo "## Backend Test Results (Node ${{ matrix.node-version }})" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Backend unit and integration tests completed" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Coverage report uploaded as artifact \`backend-coverage-node-${{ matrix.node-version }}\` (7-day retention)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Coverage report: \`backend-coverage-node-${{ matrix.node-version }}\` (7-day retention)" >> "$GITHUB_STEP_SUMMARY"
 
 
-  # Docker build: validates both images build successfully.
-  # Runs once after all matrix test + security instances pass.
-  # Individual image builds are skipped if that service did not change.
+  # 7. Docker Build, Push, Scan: Builds Docker images for changed services, pushes them to GitHub Container
+  # Registry (GHCR) with commit-SHA tags for immutable artifact traceability,
+  # then scans each pushed image with Trivy for OS and dependency CVEs.
   build:
-    name: Build Docker Images
+    name: Build, Push & Scan Docker Images
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    needs: [changes, test-frontend, test-backend, security]
+    timeout-minutes: 25
+    needs: [changes, lint, secret-scan, security, test-frontend, test-backend]
     if: |
       always() &&
-      needs.test-frontend.result != 'failure' &&
-      needs.test-backend.result != 'failure' &&
-      needs.security.result != 'failure' &&
+      (needs.lint.result == 'success' || needs.lint.result == 'skipped') &&
+      (needs.secret-scan.result == 'success') &&
+      (needs.security.result == 'success' || needs.security.result == 'skipped') &&
+      (needs.test-frontend.result == 'success' || needs.test-frontend.result == 'skipped') &&
+      (needs.test-backend.result == 'success' || needs.test-backend.result == 'skipped') &&
       (needs.changes.outputs.frontend == 'true' || needs.changes.outputs.backend == 'true')
 
     steps:
@@ -313,25 +320,69 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build frontend image
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Frontend
+      - name: Build and push frontend image
         if: needs.changes.outputs.frontend == 'true'
         uses: docker/build-push-action@v5
         with:
           context: ./frontend
-          push: false
-          tags: brainbytes/frontend:latest
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/brainbytes-frontend:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/brainbytes-frontend:latest
+          build-args: |
+            NEXT_PUBLIC_API_URL=http://localhost:3001
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Build backend image
+      - name: Scan frontend image with Trivy
+        if: needs.changes.outputs.frontend == 'true'
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ghcr.io/${{ github.repository_owner }}/brainbytes-frontend:${{ github.sha }}
+          format: table
+          exit-code: 0
+          severity: CRITICAL,HIGH
+          output: trivy-frontend.txt
+
+      # Backend
+      - name: Build and push backend image
         if: needs.changes.outputs.backend == 'true'
         uses: docker/build-push-action@v5
         with:
           context: ./backend
-          push: false
-          tags: brainbytes/backend:latest
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/brainbytes-backend:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/brainbytes-backend:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Scan backend image with Trivy
+        if: needs.changes.outputs.backend == 'true'
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ghcr.io/${{ github.repository_owner }}/brainbytes-backend:${{ github.sha }}
+          format: table
+          exit-code: 0
+          severity: CRITICAL,HIGH
+          output: trivy-backend.txt
+
+      - name: Upload Trivy scan results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-scan-results
+          path: trivy-*.txt
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Validate Docker Compose configuration
         run: |
@@ -341,13 +392,15 @@ jobs:
       - name: Save build metadata
         run: |
           mkdir -p build-artifacts
-          printf 'sha=%s\nref=%s\ntime=%s\n' \
+          printf 'sha=%s\nref=%s\ntime=%s\nfrontend_image=ghcr.io/%s/brainbytes-frontend:%s\nbackend_image=ghcr.io/%s/brainbytes-backend:%s\n' \
             "${{ github.sha }}" \
             "${{ github.ref_name }}" \
             "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            "${{ github.repository_owner }}" "${{ github.sha }}" \
+            "${{ github.repository_owner }}" "${{ github.sha }}" \
             > build-artifacts/build-meta.txt
 
-      - name: Upload build artifacts
+      - name: Upload build metadata artifact
         uses: actions/upload-artifact@v4
         with:
           name: build-metadata
@@ -357,20 +410,22 @@ jobs:
       - name: Write build summary
         run: |
           echo "## Docker Build Results" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Image | Tag | Status |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|-------|-----|--------|" >> "$GITHUB_STEP_SUMMARY"
-          echo "| brainbytes/frontend | latest | Built |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| brainbytes/backend | latest | Built |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Image | Tag | Registry |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|-------|-----|----------|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| brainbytes-frontend | \`${{ github.sha }}\` | ghcr.io |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| brainbytes-backend  | \`${{ github.sha }}\` | ghcr.io |" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Commit: \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Images pushed to: \`ghcr.io/${{ github.repository_owner }}/brainbytes-{frontend,backend}:${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
 
 
-  # E2E: full browser tests against a live stack (runs once after build).
-  # Triggered by changes to frontend, backend, or e2e test files.
+  # 8. E2E: Playwright runs against the same Docker images pushed to GHCR in the build
+  # job. Using --network host on the Linux runner lets all containers share
+  # localhost, so NEXT_PUBLIC_API_URL=http://localhost:3001 (baked at build
+  # time) resolves correctly for both client-side and SSR requests.
   e2e:
-    name: E2E Tests (Playwright)
+    name: E2E Tests (Playwright / Docker stack)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     needs: [changes, build]
     if: |
       always() &&
@@ -381,12 +436,6 @@ jobs:
         needs.changes.outputs.e2e == 'true'
       )
 
-    services:
-      mongo:
-        image: mongo:7
-        ports:
-          - 27017:27017
-
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -396,44 +445,75 @@ jobs:
         with:
           node-version: 20.x
 
-      - name: Cache Node modules
+      - name: Cache E2E Node modules
         uses: actions/cache@v4
         with:
-          path: |
-            frontend/node_modules
-            backend/node_modules
-            e2e/node_modules
-          key: ${{ runner.os }}-e2e-${{ hashFiles('frontend/package.json', 'backend/package.json', 'e2e/package.json') }}
+          path: e2e/node_modules
+          key: ${{ runner.os }}-e2e-${{ hashFiles('e2e/package.json') }}
           restore-keys: |
             ${{ runner.os }}-e2e-
 
-      - name: Install all dependencies
-        run: |
-          npm install --prefix frontend
-          npm install --prefix backend
-          npm install --prefix e2e
+      - name: Install E2E dependencies
+        run: npm install --prefix e2e
 
       - name: Install Playwright browsers
         working-directory: ./e2e
         run: npx playwright install --with-deps chromium
 
-      - name: Start backend server
-        working-directory: ./backend
-        run: npm start &
-        env:
-          NODE_ENV: test
-          PORT: 3001
-          MONGO_URI: mongodb://localhost:27017/brainbytes_e2e
-          JWT_SECRET: ci-test-jwt-secret-not-for-production
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and start frontend server
-        working-directory: ./frontend
+      - name: Start MongoDB
         run: |
-          npm run build
-          npm start &
-        env:
-          NEXT_PUBLIC_API_URL: http://localhost:3001
+          docker run -d \
+            --name mongo \
+            --network host \
+            mongo:7
+
+      - name: Start backend container
+        run: |
+          OWNER="${{ github.repository_owner }}"
+          SHA="${{ github.sha }}"
+          IMG="ghcr.io/${OWNER}/brainbytes-backend"
+
+          if docker pull "${IMG}:${SHA}" 2>/dev/null; then
+            TAG="${SHA}"
+          else
+            docker pull "${IMG}:latest"
+            TAG="latest"
+          fi
+
+          docker run -d \
+            --name backend \
+            --network host \
+            -e NODE_ENV=test \
+            -e PORT=3001 \
+            -e MONGO_URI=mongodb://localhost:27017/brainbytes_e2e \
+            -e JWT_SECRET="${{ secrets.CI_JWT_SECRET }}" \
+            -e GROQ_API_KEY="${{ secrets.GROQ_API_KEY }}" \
+            "${IMG}:${TAG}"
+
+      - name: Start frontend container
+        run: |
+          OWNER="${{ github.repository_owner }}"
+          SHA="${{ github.sha }}"
+          IMG="ghcr.io/${OWNER}/brainbytes-frontend"
+
+          if docker pull "${IMG}:${SHA}" 2>/dev/null; then
+            TAG="${SHA}"
+          else
+            docker pull "${IMG}:latest"
+            TAG="latest"
+          fi
+
+          docker run -d \
+            --name frontend \
+            --network host \
+            "${IMG}:${TAG}"
 
       - name: Wait for services to be ready
         run: |
@@ -486,13 +566,13 @@ jobs:
             " >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Full HTML report available as the **playwright-report** artifact." >> "$GITHUB_STEP_SUMMARY"
+          echo "Full report: **playwright-report** artifact (14-day retention)." >> "$GITHUB_STEP_SUMMARY"
 
 
-  # Performance: basic load test against the backend API.
-  # Only runs when backend files change.
+  # 9. Performance Tests: Autocannon load test against the Dockerized backend (same GHCR image used
+  # in production), replacing the previous bare npm start approach.
   performance:
-    name: Performance Tests
+    name: Performance Tests (Docker backend)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [changes, build]
@@ -500,12 +580,6 @@ jobs:
       always() &&
       needs.build.result != 'failure' &&
       needs.changes.outputs.backend == 'true'
-
-    services:
-      mongo:
-        image: mongo:7
-        ports:
-          - 27017:27017
 
     steps:
       - name: Check out repository
@@ -516,26 +590,41 @@ jobs:
         with:
           node-version: 20.x
 
-      - name: Cache backend Node modules
-        uses: actions/cache@v4
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
         with:
-          path: backend/node_modules
-          key: ${{ runner.os }}-node-20.x-${{ hashFiles('backend/package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node-20.x-
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Install backend dependencies
-        working-directory: ./backend
-        run: npm install
+      - name: Start MongoDB
+        run: |
+          docker run -d \
+            --name mongo \
+            --network host \
+            mongo:7
 
-      - name: Start backend server
-        working-directory: ./backend
-        run: npm start &
-        env:
-          NODE_ENV: test
-          PORT: 3001
-          MONGO_URI: mongodb://localhost:27017/brainbytes_perf
-          JWT_SECRET: ci-test-jwt-secret-not-for-production
+      - name: Start backend container
+        run: |
+          OWNER="${{ github.repository_owner }}"
+          SHA="${{ github.sha }}"
+          IMG="ghcr.io/${OWNER}/brainbytes-backend"
+
+          if docker pull "${IMG}:${SHA}" 2>/dev/null; then
+            TAG="${SHA}"
+          else
+            docker pull "${IMG}:latest"
+            TAG="latest"
+          fi
+
+          docker run -d \
+            --name backend \
+            --network host \
+            -e NODE_ENV=test \
+            -e PORT=3001 \
+            -e MONGO_URI=mongodb://localhost:27017/brainbytes_perf \
+            -e JWT_SECRET="${{ secrets.CI_JWT_SECRET }}" \
+            "${IMG}:${TAG}"
 
       - name: Wait for backend to be ready
         run: |
@@ -561,8 +650,7 @@ jobs:
               console.log('- **Errors:** ' + (d.errors || 0));
             " >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "- Results unavailable (server may not expose a testable root route)" \
-              >> "$GITHUB_STEP_SUMMARY"
+            echo "- Results unavailable (server may not expose a testable root route)" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload performance results
@@ -574,19 +662,63 @@ jobs:
           if-no-files-found: ignore
 
 
-  # CI Complete: single always-runs job used as the required status check in branch protection.
-  # Passes if all upstream jobs passed or were skipped; fails if any failed or were cancelled.
-  # This avoids the GitHub matrix+path-filter bug where skipped jobs report an unresolved name.
+  # 10. Deploy: Uses the Railway CLI to actively trigger redeployment of changed services
+  # after every successful build on main. The pipeline is the controller of
+  # when production is updated — Railway does not poll passively.
+  deploy:
+    name: Deploy to Railway
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [changes, build]
+    if: |
+      github.ref == 'refs/heads/main' &&
+      needs.build.result == 'success'
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Railway CLI
+        run: npm install -g @railway/cli@latest
+
+      - name: Deploy frontend service
+        if: needs.changes.outputs.frontend == 'true'
+        working-directory: ./frontend
+        run: railway up --service frontend --detach
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
+
+      - name: Deploy backend service
+        if: needs.changes.outputs.backend == 'true'
+        working-directory: ./backend
+        run: railway up --service backend --detach
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
+
+      - name: Write deploy summary
+        run: |
+          echo "## Deployment Triggered" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Commit:** \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **GHCR images:** \`ghcr.io/${{ github.repository_owner }}/brainbytes-{frontend,backend}:${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Railway CLI deploy triggered for changed services." >> "$GITHUB_STEP_SUMMARY"
+
+
+  # 11. CI Gate: Single always-runs job used as the required status check in branch
+  # protection. Passes if all upstream jobs passed or were skipped; fails if
+  # any returned failure or cancelled.
   ci-complete:
     name: CI Complete
     runs-on: ubuntu-latest
-    needs: [lint, security, test-frontend, test-backend, build]
+    needs: [lint, secret-scan, security, test-frontend, test-backend, build]
     if: always()
     steps:
       - name: Check all required jobs passed or were skipped
         run: |
           results=(
             "${{ needs.lint.result }}"
+            "${{ needs.secret-scan.result }}"
             "${{ needs.security.result }}"
             "${{ needs.test-frontend.result }}"
             "${{ needs.test-backend.result }}"
@@ -594,28 +726,25 @@ jobs:
           )
           for result in "${results[@]}"; do
             if [[ "$result" == "failure" || "$result" == "cancelled" ]]; then
-              echo "A required job failed or was cancelled."
+              echo "A required job failed or was cancelled: $result"
               exit 1
             fi
           done
           echo "All required jobs passed or were skipped."
 
 
-  # Notify: write a failure summary and open a GitHub issue on main branch failures.
-  # Runs once after all jobs complete.
+  # Notify: Opens a GitHub issue when any job fails on the main branch.
   notify:
     name: Notify on Failure
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [lint, security, test-frontend, test-backend, build, e2e, performance]
+    needs: [lint, secret-scan, security, test-frontend, test-backend, build, e2e, performance]
     if: failure()
 
     steps:
       - name: Write failure summary
         run: |
           echo "## CI Pipeline Failed" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "One or more jobs failed. See individual job logs for details." >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "**Branch:** ${{ github.ref_name }}" >> "$GITHUB_STEP_SUMMARY"
           echo "**Commit:** \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
