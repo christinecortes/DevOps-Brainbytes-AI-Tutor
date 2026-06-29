@@ -176,7 +176,14 @@ export default function RegisterPage() {
           </div>
 
           <button type="submit" className="btn" style={{ width: '100%' }} disabled={loading}>
-            {loading ? <><span className="btn-spinner" />Creating account…</> : 'Create account'}
+            {loading ? (
+              <>
+                <span className="btn-spinner" />
+                Creating account…
+              </>
+            ) : (
+              'Create account'
+            )}
           </button>
         </form>
 

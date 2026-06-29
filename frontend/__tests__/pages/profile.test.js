@@ -91,7 +91,9 @@ describe('ProfilePage — save flow', () => {
     render(<ProfilePage />);
     await screen.findByRole('button', { name: /save preferences/i });
     await user.click(screen.getByRole('button', { name: /save preferences/i }));
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() => expect(screen.getByText(/saved/i)).toBeInTheDocument());
   });
 
@@ -103,7 +105,9 @@ describe('ProfilePage — save flow', () => {
     render(<ProfilePage />);
     await screen.findByRole('button', { name: /save preferences/i });
     await user.click(screen.getByRole('button', { name: /save preferences/i }));
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() => expect(screen.getByText('Display name is too short')).toBeInTheDocument());
   });
 
@@ -113,7 +117,9 @@ describe('ProfilePage — save flow', () => {
     render(<ProfilePage />);
     await screen.findByRole('button', { name: /save preferences/i });
     await user.click(screen.getByRole('button', { name: /save preferences/i }));
-    await act(async () => { jest.runAllTimers(); });
+    await act(async () => {
+      jest.runAllTimers();
+    });
     await waitFor(() =>
       expect(screen.getByText(/could not save your preferences/i)).toBeInTheDocument()
     );

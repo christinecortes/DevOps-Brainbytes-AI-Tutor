@@ -87,7 +87,9 @@ a {
 
 /* ----- Cards ----- */
 .card-clickable {
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
   cursor: pointer;
 }
 .card-clickable:hover {
@@ -178,7 +180,9 @@ a {
 
 /* ----- Spinner ----- */
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 .btn-spinner {
   display: inline-block;

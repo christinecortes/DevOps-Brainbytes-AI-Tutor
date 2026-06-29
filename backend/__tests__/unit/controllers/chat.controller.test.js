@@ -193,18 +193,16 @@ describe('getUserSessions', () => {
   it('returns 200 with count and enriched session data', async () => {
     Session.find.mockReturnValue({
       sort: jest.fn().mockReturnThis(),
-      lean: jest
-        .fn()
-        .mockResolvedValue([
-          {
-            sessionId: FAKE_SESSION_ID,
-            userId: FAKE_USER._id,
-            title: 'Algebra chat',
-            subject: 'Math',
-            lastActivity: new Date(),
-            createdAt: new Date(),
-          },
-        ]),
+      lean: jest.fn().mockResolvedValue([
+        {
+          sessionId: FAKE_SESSION_ID,
+          userId: FAKE_USER._id,
+          title: 'Algebra chat',
+          subject: 'Math',
+          lastActivity: new Date(),
+          createdAt: new Date(),
+        },
+      ]),
     });
     Message.countDocuments.mockResolvedValue(3);
     Message.findOne.mockReturnValue({
