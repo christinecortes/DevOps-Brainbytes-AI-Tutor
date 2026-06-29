@@ -662,45 +662,7 @@ jobs:
           if-no-files-found: ignore
 
 
-  # 10. Deploy: Triggers Railway to redeploy changed services by pulling the latest
-  # commit from the connected GitHub branch.
-  deploy:
-    name: Deploy to Railway
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    needs: [changes, build]
-    if: |
-      github.ref == 'refs/heads/main' &&
-      needs.build.result == 'success'
-
-    steps:
-      - name: Install Railway CLI
-        run: npm install -g @railway/cli@latest
-
-      - name: Redeploy frontend service
-        if: needs.changes.outputs.frontend == 'true'
-        run: railway redeploy --service frontend --yes
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
-
-      - name: Redeploy backend service
-        if: needs.changes.outputs.backend == 'true'
-        run: railway redeploy --service backend --yes
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
-
-      - name: Write deploy summary
-        if: always()
-        run: |
-          echo "## Deployment" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Commit:** \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **GHCR images:** \`ghcr.io/${{ github.repository_owner }}/brainbytes-{frontend,backend}:${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Railway redeploy triggered for changed services." >> "$GITHUB_STEP_SUMMARY"
-
-
-  # 11. CI Gate: Single always-runs job used as the required status check in branch
+  # 10. CI Gate: Single always-runs job used as the required status check in branch
   # protection. Passes if all upstream jobs passed or were skipped; fails if
   # any returned failure or cancelled.
   ci-complete:
@@ -728,7 +690,7 @@ jobs:
           echo "All required jobs passed or were skipped."
 
 
-  # Notify: Opens a GitHub issue when any job fails on the main branch.
+  # 11. Notify: Opens a GitHub issue when any job fails on the main branch.
   notify:
     name: Notify on Failure
     runs-on: ubuntu-latest
