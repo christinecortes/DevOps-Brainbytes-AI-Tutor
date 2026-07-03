@@ -38,7 +38,7 @@
   - The backend `MONGO_URI` is provided by Railway's internal MongoDB connection string, injected automatically
   - The frontend `NEXT_PUBLIC_API_URL` is set to the Railway backend public URL; since Next.js bakes this value in at build time, changing it requires a redeploy of the frontend service
   - `GROQ_API_KEY` and `JWT_SECRET` are configured as environment secrets in the Railway backend service settings
-- **Deployment Trigger:** Pipeline-controlled — after a merge to `main` causes `ci.yml` to complete successfully, the separate `deploy.yml` workflow fires automatically and issues `railway redeploy` for both services via the Railway CLI. Railway auto-deploy is disabled; the pipeline is the sole deploy trigger
+- **Deployment Trigger:** Pipeline-controlled — after a merge to `main` causes `ci.yml` to complete successfully, the separate `deploy.yml` workflow fires automatically, checks out the deployed commit, and issues `railway up` for both services via the Railway CLI, triggering a fresh Railway build from that commit. Railway auto-deploy is disabled; the pipeline is the sole deploy trigger
 
 ## Deployment Procedure
 
@@ -68,7 +68,7 @@
 
 7. **Merge into `main`** after the PR is approved and the `ci-complete` status check passes.
 
-8. **`deploy.yml` triggers Railway.** Once `ci.yml` completes with success on `main`, the `deploy.yml` workflow fires automatically via `workflow_run` and runs `railway redeploy --service frontend --yes` and `railway redeploy --service backend --yes`. Monitor the **Deploy to Railway** workflow run in the Actions tab, then confirm the deployment completes in the Railway dashboard.
+8. **`deploy.yml` triggers Railway.** Once `ci.yml` completes with success on `main`, the `deploy.yml` workflow fires automatically via `workflow_run`, checks out the exact commit that passed CI (`head_sha`), and runs `railway up --service frontend --ci` and `railway up --service backend --ci` from the repository root, triggering a new Railway build from that commit's source. Monitor the **Deploy to Railway** workflow run in the Actions tab and the repo's **Environments** tab (`brainbytes / production`), then confirm the deployment completes in the Railway dashboard.
 
 ## Verification Steps
 
@@ -156,3 +156,12 @@ Use when speed is not critical and the change should be audited in git history.
 - **Cause:** The `mongo:7` service container in GitHub Actions was not ready before the test suite began executing.
 - **Resolution:**
   The `test-backend` job includes a service health check for MongoDB. If this still occurs, inspect the raw job logs to confirm the health check is passing before the test step runs. Verify the `services.mongo` block in `ci.yml` includes `options: >- --health-cmd "mongosh --eval 'db.runCommand({ ping: 1 })'"` with appropriate `health-interval`, `health-timeout`, and `health-retries` values.
+
+### Common Issue 5: `deploy.yml` succeeds but Railway never rebuilds the service
+
+- **Symptoms:** The `Deploy to Railway` workflow reaches the `railway up` step and the Build Logs show `no changes detected in watch paths, build will skip`; the service keeps running the previous image even though the deployed commit changed application code.
+- **Cause:** The Railway service has a **Watch Paths** value configured under Service Settings → Build. Railway compares the uploaded snapshot against those paths and skips the build entirely when nothing in them changed, independent of what `deploy.yml` actually deployed.
+- **Resolution:**
+  1. Open the Railway dashboard → the affected service (Frontend or Backend) → Settings → Build.
+  2. Clear the **Watch Paths** field so it's empty.
+  3. Re-run the deploy. Every `railway up` invocation will now perform a full rebuild, which also avoids a related CLI hang where `--ci` mode can stop responding after a skipped build.
