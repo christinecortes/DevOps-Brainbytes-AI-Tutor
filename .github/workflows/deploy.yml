@@ -17,6 +17,9 @@ jobs:
     name: Deploy to Railway
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    environment:
+      name: production
+      url: https://brainbytes-ai-tutor.up.railway.app
     # Fires on CI success on main, or manual dispatch (workflow_run is null otherwise, so event_name check is required).
     if: |
       github.event_name == 'workflow_dispatch' ||
