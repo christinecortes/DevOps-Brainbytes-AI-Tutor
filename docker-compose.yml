@@ -40,6 +40,61 @@ services:
       - mongo-data:/data/db
     restart: unless-stopped
 
+  # MongoDB metrics exporter
+  mongodb-exporter:
+    image: percona/mongodb_exporter:0.40
+    container_name: brainbytes-mongodb-exporter
+    command:
+      - --mongodb.uri=mongodb://mongo:27017
+      - --collect-all
+      - --compatible-mode
+    ports:
+      - "9216:9216"
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  # Prometheus - metrics collection
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: brainbytes-prometheus
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=15d"
+    ports:
+      - "9090:9090"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # Grafana - dashboards and alerting
+  grafana:
+    image: grafana/grafana:latest
+    container_name: brainbytes-grafana
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SMTP_ENABLED=true
+      - GF_SMTP_HOST=smtp.gmail.com:587
+      - GF_SMTP_USER=${GRAFANA_SMTP_USER}
+      - GF_SMTP_PASSWORD=${GRAFANA_SMTP_PASSWORD}
+      - GF_SMTP_FROM_ADDRESS=${GRAFANA_SMTP_USER}
+      - GF_SMTP_FROM_NAME=BrainBytes Alerts
+    ports:
+      - "3030:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
 # Define volumes for persistent data
 volumes:
   mongo-data:
+  prometheus_data:
+  grafana_data:
