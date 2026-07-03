@@ -17,22 +17,14 @@ jobs:
     name: Deploy to Railway
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Fire when the full CI pipeline passed on main, or when manually
-    # dispatched. github.event.workflow_run is absent on workflow_dispatch
-    # runs, so it resolves to null and the first condition alone would
-    # always be false for manual triggers — the explicit event_name check
-    # is what makes workflow_dispatch usable for on-demand/emergency deploys.
+    # Fires on CI success on main, or manual dispatch (workflow_run is null otherwise, so event_name check is required).
     if: |
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main')
 
     steps:
-      # workflow_run does not check out the triggering commit by default —
-      # the default ref resolves to whatever is currently on main, which can
-      # drift from the commit that actually passed CI if another push landed
-      # in between. Pin to head_sha explicitly. workflow_dispatch has no
-      # workflow_run context, so fall back to github.sha in that case.
+      # Pin to the exact commit that passed CI; workflow_run's default ref can drift from head_sha.
       - name: Check out deployed commit
         uses: actions/checkout@v4
         with:
@@ -41,19 +33,14 @@ jobs:
       - name: Install Railway CLI
         run: npm install -g @railway/cli@latest
 
-      # railway up uploads the current directory and triggers a brand-new
-      # Railway build from the Dockerfile (matching each service's
-      # railway.json root). --ci streams build logs and exits with the
-      # build's result, so a failed Railway build fails this job.
+      # Run from repo root (not subfolder) so Railway's configured Root Directory can find frontend/backend in the snapshot; --ci fails the job on build failure.
       - name: Deploy frontend service
-        working-directory: ./frontend
         run: railway up --service frontend --ci
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
 
       - name: Deploy backend service
-        working-directory: ./backend
         run: railway up --service backend --ci
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
