@@ -79,7 +79,7 @@ An external integration with the Groq API provides the large-language-model infe
 
 ### Pipeline Architecture
 
-The CI pipeline is defined in a single file, `.github/workflows/ci.yml`, and consists of 12 jobs. Jobs are connected by `needs` dependencies and conditional `if` expressions so that only the jobs relevant to a given change actually run.
+The CI pipeline is defined in `.github/workflows/ci.yml` and consists of 11 jobs. Jobs are connected by `needs` dependencies and conditional `if` expressions so that only the jobs relevant to a given change actually run. Deployment is handled by a separate workflow, `.github/workflows/deploy.yml`, which fires once `ci.yml` completes successfully on `main`.
 
 **Path-based filtering**
 
@@ -104,7 +104,9 @@ The `changes` job uses `dorny/paths-filter@v3` to detect which directories were 
 
 ### GitHub Actions Workflow Files
 
-The repository contains one workflow file, `.github/workflows/ci.yml` (BrainBytes CI), which defines twelve jobs.
+The repository contains two workflow files.
+
+`.github/workflows/ci.yml` (BrainBytes CI) defines eleven jobs:
 
 | Job Name | Trigger Condition | Node Matrix | Purpose |
 |---|---|---|---|
@@ -117,11 +119,12 @@ The repository contains one workflow file, `.github/workflows/ci.yml` (BrainByte
 | build | any changed + all prior jobs passed/skipped + secret-scan succeeded | — | Docker build → GHCR push → Trivy scan |
 | e2e | any changed + build passed | 20.x (fixed) | Playwright against Dockerized stack |
 | performance | backend changed + build passed | 20.x (fixed) | Autocannon against Dockerized backend |
-| deploy | main branch + build succeeded | — | Trigger Railway redeploy via CLI (`railway redeploy`) |
 | notify | any job failed | — | Open GitHub issue on main failure |
 | ci-complete | always | — | Branch protection gate |
 
 All jobs run on `ubuntu-latest` runners. Node module caches are keyed on `runner.os` + `node-version` + `hash(package.json)` to maximize cache reuse across matrix versions.
+
+`.github/workflows/deploy.yml` (Deploy to Railway) defines two jobs and runs independently of `ci.yml`, triggered via `workflow_run` once CI completes successfully on `main` (or manually via `workflow_dispatch`). Its `deploy` job checks out the exact commit that passed CI and runs `railway up --service frontend --ci` and `railway up --service backend --ci` from the repository root, triggering a fresh Railway build and deploy for both services; its `notify-failure` job opens a GitHub issue if that deploy fails. The `deploy` job runs under the `brainbytes / production` GitHub Environment, so each run's status is also visible in the repo's Environments tab.
 
 ### Integration with Containerized Application
 
@@ -316,8 +319,8 @@ Railway integrates directly with GitHub. The deployment flow from a code change 
 2. GitHub Actions runs the CI pipeline on the PR, including secret scanning, lint, dependency audit, unit/integration tests, Docker image build and push to GHCR, Trivy container scan, E2E tests, and performance tests.
 3. Once CI Complete passes, the PR can be merged. If it fails, the merge button remains locked.
 4. The developer merges the PR into `main`.
-5. GitHub Actions runs the `deploy` job, which uses the Railway CLI (`railway redeploy --service <name> --yes`) authenticated with a `RAILWAY_TOKEN` GitHub secret to instruct Railway to pull the latest commit from its connected GitHub branch and redeploy each changed service. Unlike `railway up`, this does not upload a local file snapshot — Railway fetches the source code directly from GitHub, ensuring a complete and correct build context.
-6. Railway receives the redeploy signal, builds a Docker image from the service's Dockerfile using the latest GitHub commit, and performs a zero-downtime swap — keeping the previous container alive until the new one passes its health check.
+5. GitHub Actions runs `deploy.yml`, which checks out the exact commit that passed CI and, authenticated with a `RAILWAY_TOKEN` GitHub secret, runs the Railway CLI (`railway up --service <name> --ci`) for each service from the repository root. This uploads a fresh snapshot of the checked-out source; the upload runs from the repo root rather than each service's subfolder because each Railway service has its own configured Root Directory (`frontend`/`backend`) and expects to find that folder inside the snapshot. Each service also has its Watch Paths setting cleared so a build is never silently skipped.
+6. Railway receives the snapshot, builds a Docker image from the service's Dockerfile, and performs a zero-downtime swap — keeping the previous container alive until the new one passes its health check.
 
 The key improvement over the previous architecture is that the pipeline now actively triggers deployment rather than relying on Railway to poll for changes passively. The CI-validated GHCR image (tagged with the commit SHA) serves as the immutable artifact record for every build, even though Railway currently builds its own image from source using its own Dockerfile execution. Configuring Railway to pull the exact GHCR image (rather than rebuilding) is documented as a future improvement.
 
@@ -335,7 +338,7 @@ GitHub Actions and Railway are connected in two ways:
 
 1. **Image registry (GHCR):** Every successful build job pushes Docker images to `ghcr.io/<owner>/brainbytes-{frontend,backend}:<sha>`. These images serve as the immutable build artifacts produced by CI.
 
-2. **Railway CLI deploy:** The `deploy` job uses the Railway CLI (`railway redeploy --service <name> --yes`) with a `RAILWAY_TOKEN` GitHub secret after a successful build on the `main` branch. This instructs Railway to pull the latest commit from its connected GitHub branch and rebuild — no local file upload is performed. This makes the pipeline the active controller of when production is updated.
+2. **Railway CLI deploy:** The `deploy` job uses the Railway CLI (`railway up --service <name> --ci`) with a `RAILWAY_TOKEN` GitHub secret after a successful build on the `main` branch. It checks out the CI-validated commit and uploads that source as a fresh snapshot, triggering a new build rather than restarting a previous one. This makes the pipeline the active controller of when production is updated.
 
 The current architecture gives the pipeline explicit control: Railway only receives a deployment signal after every CI gate has passed.
 
@@ -367,7 +370,7 @@ All secrets used in the CI pipeline are stored as GitHub repository secrets and 
 | `CI_JWT_SECRET` | test-backend, e2e, performance | Signs JWT tokens for backend tests — never hardcoded in YAML |
 | `GROQ_API_KEY` | e2e | Real Groq key for E2E AI response testing |
 | `GITHUB_TOKEN` | build, e2e, performance, secret-scan, notify | Auto-provided by GitHub Actions; used for GHCR login and issue creation |
-| `RAILWAY_TOKEN` | deploy | Railway account API token; authenticates the Railway CLI to trigger redeployment |
+| `RAILWAY_TOKEN` | deploy | Railway account API token; authenticates the Railway CLI to build and deploy each service |
 | `RAILWAY_PROJECT_ID` | deploy | Railway project UUID; scopes the CLI command to the correct project |
 
 **Production**
@@ -434,7 +437,7 @@ Tests run sequentially (1 worker) because they rely on shared authenticated sess
 
 ### Deployment Validation
 
-After the `deploy` job fires the Railway webhook, deployment health can be verified using the backend health endpoint:
+After the `deploy` job runs `railway up` for each service, deployment health can be verified using the backend health endpoint:
 
 ```
 GET https://brainbytes-ai.up.railway.app/api/health
@@ -515,6 +518,7 @@ Railway provides built-in service logs, deployment history, and resource usage m
 | Trivy scan reports CRITICAL CVEs | Base image or npm dependency has a known vulnerability | Update the base image tag in the Dockerfile or run `npm audit fix` |
 | `deploy` job: `Invalid RAILWAY_TOKEN` error | Token was deleted or regenerated without updating the GitHub secret | Delete the old token in Railway → Account Settings → Tokens; create a new one; update `RAILWAY_TOKEN` in GitHub repository Secrets |
 | Railway deploy fails after CI passes | Missing environment variable in Railway | Add the variable in the Railway service Variables tab and redeploy |
+| `deploy` job build logs show "no changes detected in watch paths, build will skip" and the step never completes | A Watch Paths value is configured on the Railway service, and `--ci` mode can stop responding after a skipped build | Clear the Watch Paths field in the service's Settings → Build tab so every `railway up` performs a full rebuild |
 | API returns 401 in production | JWT_SECRET mismatch between token issue and verification | Update `JWT_SECRET` in Railway Variables; all existing sessions are invalidated and users must log in again |
 | CORS errors in browser | `NEXT_PUBLIC_API_URL` points to the wrong backend URL | Verify the variable in Railway frontend Variables matches the backend Railway URL |
 

@@ -326,7 +326,7 @@ E2E tests cover: landing page, login flow, chat interactions, and chat history.
 
 The app is deployed on **Railway** with three services: MongoDB, Backend, and Frontend.
 
-Deployments are pipeline-controlled. Railway auto-deploy is disabled. When a pull request is merged into `main`, the `ci.yml` pipeline runs first (secret scan, lint, tests, Docker build, E2E). Once it passes, the separate `deploy.yml` workflow fires automatically and issues `railway redeploy` for both services via the Railway CLI. No manual steps are needed.
+Deployments are pipeline-controlled. Railway auto-deploy is disabled. When a pull request is merged into `main`, the `ci.yml` pipeline runs first (secret scan, lint, tests, Docker build, E2E). Once it passes, the separate `deploy.yml` workflow fires automatically, checks out the CI-validated commit, and issues `railway up` for both services via the Railway CLI, triggering a fresh Railway build from that commit. No manual steps are needed.
 
 **Production URLs:**
 - Frontend: `https://brainbytes-ai-tutor.up.railway.app`
