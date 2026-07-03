@@ -1,0 +1,31 @@
+groups:
+  - name: brainbytes_recording_rules
+    interval: 15s
+    rules:
+      # Total HTTP request rate per second (by method and status code)
+      - record: job:http_requests:rate5m
+        expr: sum(rate(http_requests_total[5m])) by (job, method, status_code)
+
+      # 5xx server error rate per second
+      - record: job:http_request_errors_5xx:rate5m
+        expr: sum(rate(http_requests_total{status_code=~"5.."}[5m])) by (job)
+
+      # 4xx client error rate per second
+      - record: job:http_request_errors_4xx:rate5m
+        expr: sum(rate(http_requests_total{status_code=~"4.."}[5m])) by (job)
+
+      # P95 response time in seconds
+      - record: job:http_request_duration_p95:rate5m
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))
+
+      # P50 (median) response time in seconds
+      - record: job:http_request_duration_p50:rate5m
+        expr: histogram_quantile(0.50, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))
+
+      # CPU usage as a percentage
+      - record: job:process_cpu_usage_percent:rate5m
+        expr: rate(process_cpu_seconds_total[5m]) * 100
+
+      # Event loop lag converted to milliseconds
+      - record: job:nodejs_eventloop_lag_ms:avg
+        expr: nodejs_eventloop_lag_seconds * 1000

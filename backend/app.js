@@ -10,6 +10,7 @@ const dashboardRoutes = require('./routes/dashboard.route.js');
 
 const rateLimiter = require('./middleware/rateLimiter.middleware.js');
 const errorMiddleware = require('./middleware/error.middleware.js');
+const { register, httpRequestDuration, httpRequestTotal } = require('./metrics.js');
 
 const app = express();
 
@@ -17,8 +18,29 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// METRICS MIDDLEWARE
+app.use((req, res, next) => {
+  const end = httpRequestDuration.startTimer();
+  res.on('finish', () => {
+    const labels = {
+      method: req.method,
+      route: req.route?.path || req.path,
+      status_code: res.statusCode,
+    };
+    end(labels);
+    httpRequestTotal.inc(labels);
+  });
+  next();
+});
+
 // RATE LIMITER
 app.use(rateLimiter);
+
+// PROMETHEUS METRICS
+app.get('/metrics', async (req, res) => {
+  res.set('Content-Type', register.contentType);
+  res.end(await register.metrics());
+});
 
 // BASE ROUTE
 app.get('/', (req, res) => {
