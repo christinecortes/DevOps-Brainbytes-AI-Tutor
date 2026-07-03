@@ -138,7 +138,7 @@
 
 ### 2. deploy.yml
 
-- **Purpose:** CD workflow that issues a Railway redeploy command for both services after CI passes on `main`. Separated from `ci.yml` to maintain a clean CI/CD boundary — CI validates code; CD ships it.
+- **Purpose:** CD workflow that checks out the CI-validated commit and issues a fresh Railway build-and-deploy (`railway up`) for both services after CI passes on `main`. Separated from `ci.yml` to maintain a clean CI/CD boundary — CI validates code; CD ships it.
 - **Triggers:**
   - `workflow_run` — fires automatically when the `BrainBytes CI` workflow completes with `conclusion == 'success'` on the `main` branch
   - `workflow_dispatch` — allows manual triggering from the Actions tab for emergency redeployments without a new commit
@@ -152,17 +152,20 @@
 
 #### deploy
 
-- **Description:** Triggers Railway to rebuild and redeploy both services from the latest commit on `main` using the Railway CLI.
+- **Description:** Checks out the exact commit that passed CI and triggers Railway to rebuild and deploy both services from that source using the Railway CLI.
+- **Environment:** Runs under the `brainbytes / production` GitHub Environment, so each run's status (in progress / success / failure) and the live URL are tracked in the repo's Environments tab.
 - **Steps:**
-  1. Install `@railway/cli@latest` via npm
-  2. Run `railway redeploy --service frontend --yes`
-  3. Run `railway redeploy --service backend --yes`
-  4. Write a deploy summary including the triggering commit SHA and GHCR image references
+  1. Check out the repository pinned to `github.event.workflow_run.head_sha` (falls back to `github.sha` for manual `workflow_dispatch` runs, which have no `workflow_run` context)
+  2. Install `@railway/cli@latest` via npm
+  3. Run `railway up --service frontend --ci` from the repository root
+  4. Run `railway up --service backend --ci` from the repository root
+  5. Write a deploy summary including the deployed commit SHA and GHCR image references
 - **Condition:** `github.event.workflow_run.conclusion == 'success'` and `github.event.workflow_run.head_branch == 'main'`
+- **Note:** `railway up` uploads the checked-out source and triggers a brand-new Railway build, unlike `railway redeploy`, which only re-runs the last existing build and never picks up new commits. The upload runs from the repository root rather than each service's subfolder, since each Railway service has its own configured Root Directory (`frontend`/`backend`) and expects to find that folder inside the uploaded snapshot. Each Railway service also has its Watch Paths setting left empty, so `railway up` always performs a full rebuild instead of silently skipping one.
 
 #### notify-failure
 
-- **Description:** Opens a GitHub issue when the Railway redeploy step itself fails (distinct from CI failures, which are handled by `ci.yml`'s `notify` job).
+- **Description:** Opens a GitHub issue when the Railway deploy step itself fails (distinct from CI failures, which are handled by `ci.yml`'s `notify` job).
 - **Steps:**
   1. Create a GitHub issue labeled `deploy-failure` containing the triggering commit SHA, actor, a link to the CI run, and a link to the failed deploy run
 - **Dependencies:** `deploy`
@@ -187,7 +190,7 @@
 - **`GITHUB_TOKEN`** — Automatically injected by GitHub Actions into every workflow run. Used by `notify` to create GitHub issues, by `build` to log in to GHCR and push images, and by `secret-scan` for Gitleaks authentication. No manual configuration required.
 - **`CI_JWT_SECRET`** — Must be added manually under **Settings → Secrets and variables → Actions → Repository secrets**. Used by `test-backend`, `e2e`, and `performance` jobs to sign JWT tokens in the test environment. Must never be the same value used in production.
 - **`GROQ_API_KEY`** — Must be added manually to repository secrets. Used by the `e2e` job to authenticate with the Groq API so that AI responses can be tested end-to-end.
-- **`RAILWAY_TOKEN`** — Railway account API token. Must be added to repository secrets. Used by `deploy.yml` to authenticate the Railway CLI when issuing redeploy commands.
+- **`RAILWAY_TOKEN`** — Railway account API token. Must be added to repository secrets. Used by `deploy.yml` to authenticate the Railway CLI when building and deploying.
 - **`RAILWAY_PROJECT_ID`** — Railway project UUID. Must be added to repository secrets. Scopes the Railway CLI command to the correct Railway project.
 
 > **Production secrets (configured in Railway, not GitHub):**
@@ -199,7 +202,7 @@
 
 ## Pipeline Behavior
 
-- **On Push to `main`:** `ci.yml` runs — changes detection, secret scan, lint, security, tests, build (with GHCR push and Trivy scan), E2E, and performance jobs execute for affected services. `ci-complete` reports the final status. If any job fails, `notify` opens a GitHub issue. Once `ci.yml` completes with `success`, `deploy.yml` fires automatically via `workflow_run` and issues `railway redeploy` for both services. Railway auto-deploy is disabled — `deploy.yml` is the sole deployment trigger.
+- **On Push to `main`:** `ci.yml` runs — changes detection, secret scan, lint, security, tests, build (with GHCR push and Trivy scan), E2E, and performance jobs execute for affected services. `ci-complete` reports the final status. If any job fails, `notify` opens a GitHub issue. Once `ci.yml` completes with `success`, `deploy.yml` fires automatically via `workflow_run`, checks out that commit, and runs `railway up` for both services, triggering a fresh Railway build. Railway auto-deploy is disabled — `deploy.yml` is the sole deployment trigger.
 - **On Pull Request to `main` or `development`:** The same `ci.yml` job sequence runs for the changed services. No deployment occurs (`deploy.yml` only fires on `main`). The PR cannot be merged until `ci-complete` reports success.
 - **On Manual CI Trigger (`workflow_dispatch` on `ci.yml`):** All path filter flags are forced to `true`, causing every job to run regardless of which files changed. Use this to validate pipeline health without making a code change.
-- **On Manual Deploy Trigger (`workflow_dispatch` on `deploy.yml`):** Issues `railway redeploy` for both services immediately, without waiting for a CI run. Use this for emergency redeployments.
+- **On Manual Deploy Trigger (`workflow_dispatch` on `deploy.yml`):** Runs `railway up` for both services immediately, without waiting for a CI run. Use this for emergency deploys or to test the deploy workflow itself from any branch.

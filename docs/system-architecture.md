@@ -2,7 +2,7 @@
 
 ## Overview
 
-BrainBytes is a multi-container AI tutoring application composed of three services: a Next.js frontend, an Express.js backend API, and a MongoDB database. These services are containerized with Docker and orchestrated locally using Docker Compose. In production, all three services are hosted on Railway.app. Two separate GitHub Actions workflows handle CI and CD: `ci.yml` validates every push and pull request, and `deploy.yml` triggers a Railway redeploy only after CI passes on `main`.
+BrainBytes is a multi-container AI tutoring application composed of three services: a Next.js frontend, an Express.js backend API, and a MongoDB database. These services are containerized with Docker and orchestrated locally using Docker Compose. In production, all three services are hosted on Railway.app. Two separate GitHub Actions workflows handle CI and CD: `ci.yml` validates every push and pull request, and `deploy.yml` triggers a fresh Railway build and deploy only after CI passes on `main`.
 
 ## Architecture Diagram
 
@@ -14,7 +14,7 @@ BrainBytes is a multi-container AI tutoring application composed of three servic
 
 - **Repository:** `https://github.com/christinecortes/DevOps-Brainbytes-AI-Tutor`
 - **Branch Structure:**
-  - `main` — Production-ready code; merging here triggers the `deploy.yml` workflow, which actively issues a `railway redeploy` command after CI passes (Railway auto-deploy is disabled — the pipeline is the sole deploy trigger)
+  - `main` — Production-ready code; merging here triggers the `deploy.yml` workflow, which checks out the CI-validated commit and issues a `railway up` build-and-deploy after CI passes (Railway auto-deploy is disabled — the pipeline is the sole deploy trigger)
   - `development` — Active integration branch; all feature work is merged and verified here before reaching `main`
   - `feature/*` — Individual feature branches, always branched from and targeting `development`
   - `fix/*` — Bug fix branches targeting `development`
@@ -30,7 +30,7 @@ BrainBytes is a multi-container AI tutoring application composed of three servic
 - **Platform:** GitHub Actions
 - **Workflow Files:**
   - `.github/workflows/ci.yml` — Full CI pipeline covering secret scanning, code quality, automated testing, Docker image build and push, container scanning, end-to-end tests, performance tests, unified status gate, and failure notification
-  - `.github/workflows/deploy.yml` — CD workflow triggered by `workflow_run` when `ci.yml` completes successfully on `main`; issues `railway redeploy` for both services and opens a GitHub issue if the deploy itself fails
+  - `.github/workflows/deploy.yml` — CD workflow triggered by `workflow_run` when `ci.yml` completes successfully on `main`; checks out the CI-validated commit, issues `railway up` for both services, and opens a GitHub issue if the deploy itself fails
 - **Pipeline Stages (ci.yml):**
   1. **Changes Detection** — Path filtering identifies which service(s) changed so unaffected jobs are skipped
   2. **Secret Scan** — Gitleaks scans the full git history for leaked credentials on every run, unconditionally
@@ -44,9 +44,9 @@ BrainBytes is a multi-container AI tutoring application composed of three servic
   10. **Notify** — Opens a GitHub issue automatically if the pipeline fails on `main`
 - **Deploy Stage (deploy.yml):**
   - Triggers via `workflow_run` after `ci.yml` completes with `conclusion == 'success'` on `main`
-  - Runs `railway redeploy --service frontend --yes` and `railway redeploy --service backend --yes` via the Railway CLI
+  - Checks out the exact commit that passed CI (`workflow_run.head_sha`), then runs `railway up --service frontend --ci` and `railway up --service backend --ci` via the Railway CLI, each triggering a fresh Railway build from that commit's source
   - Can also be triggered manually via `workflow_dispatch` for emergency redeployments
-  - Opens a GitHub issue labeled `deploy-failure` if the Railway redeploy step fails
+  - Opens a GitHub issue labeled `deploy-failure` if the Railway deploy step fails
 
 ### 3. Cloud Infrastructure
 
@@ -72,8 +72,8 @@ BrainBytes is a multi-container AI tutoring application composed of three servic
 5. Once tests pass, the `build` job builds Docker images for changed services, pushes them to GitHub Container Registry (GHCR) with commit-SHA tags for immutable traceability, then scans each pushed image with Trivy for CRITICAL and HIGH severity CVEs.
 6. After a successful build, `e2e` tests pull the GHCR images pushed in step 5 and run them as Docker containers on the CI runner using host networking, then execute Playwright tests against them in a headless Chromium browser.
 7. The `ci-complete` job collects the exit status of all required jobs. Any failure or cancellation causes `ci-complete` to fail, which blocks PR merges via the branch protection rule.
-8. When CI completes successfully on `main`, the separate `deploy.yml` workflow fires automatically via the `workflow_run` trigger and runs `railway redeploy` for both services. Railway auto-deploy is disabled — `deploy.yml` is the sole deployment trigger.
-9. If any job fails on `main`, the `notify` job creates a GitHub issue labeled `ci-failure` containing the commit SHA, branch, actor, and a direct link to the failed run. If the Railway redeploy in `deploy.yml` fails, a separate `deploy-failure` issue is created.
+8. When CI completes successfully on `main`, the separate `deploy.yml` workflow fires automatically via the `workflow_run` trigger, checks out the CI-validated commit, and runs `railway up` for both services, each triggering a fresh Railway build from that source. Railway auto-deploy is disabled — `deploy.yml` is the sole deployment trigger.
+9. If any job fails on `main`, the `notify` job creates a GitHub issue labeled `ci-failure` containing the commit SHA, branch, actor, and a direct link to the failed run. If the Railway deploy in `deploy.yml` fails, a separate `deploy-failure` issue is created.
 
 ## Security Considerations
 
