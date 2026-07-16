@@ -113,13 +113,13 @@ The simulator is at `monitoring/traffic-simulator.js`. Key values you can change
 | `setInterval` delay | `2000` ms | How often requests are sent — lower = more traffic |
 | `count % 10` | every 10 ticks | How often a 404 is triggered — change `10` to `5` for more 4xx errors |
 
-To use authenticated endpoints (dashboard stats, chat sessions), register a test user first:
+To use authenticated endpoints (dashboard stats, chat sessions, AI & UX metrics), register a test user first:
 
 ```powershell
 Invoke-WebRequest -Uri "http://localhost:3001/api/auth/register" `
   -Method POST `
   -ContentType "application/json" `
-  -Body '{"email":"test@test.com","password":"password123","name":"Test User"}'
+  -Body '{"email":"test@test.com","password":"Password123!","name":"Test User"}'
 ```
 
-Then restart the simulator — it will log in automatically and hit more endpoints.
+Then restart the simulator — it will log in automatically, hit more endpoints, and send chat messages that populate `brainbytes_ai_response_time_seconds`, `brainbytes_questions_total`, `brainbytes_tutoring_sessions_total`, `brainbytes_active_sessions`, and `brainbytes_daily_active_users`.
