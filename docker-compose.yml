@@ -13,6 +13,15 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+    # Mirrors the 512MB/service ceiling on Railway's free tier
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+        reservations:
+          cpus: "0.1"
+          memory: 128M
 
   # Backend API container
   backend:
@@ -30,6 +39,15 @@ services:
     depends_on:
       - mongo
     restart: unless-stopped
+    # Mirrors the 512MB/service ceiling on Railway's free tier
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+        reservations:
+          cpus: "0.1"
+          memory: 128M
 
   # MongoDB container
   mongo:
@@ -39,6 +57,15 @@ services:
     volumes:
       - mongo-data:/data/db
     restart: unless-stopped
+    # Mirrors the 512MB/service ceiling on Railway's free tier
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+        reservations:
+          cpus: "0.1"
+          memory: 128M
 
   # MongoDB metrics exporter
   mongodb-exporter:
