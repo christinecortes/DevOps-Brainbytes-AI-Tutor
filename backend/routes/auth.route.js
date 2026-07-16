@@ -6,12 +6,14 @@ const { registerValidator, loginValidator } = require('../validators/auth.valida
 
 const validationMiddleware = require('../middleware/validation.middleware.js');
 
+const { authRateLimiter } = require('../middleware/rateLimiter.middleware.js');
+
 const router = express.Router();
 
 // REGISTER USER
-router.post('/register', registerValidator, validationMiddleware, register);
+router.post('/register', authRateLimiter, registerValidator, validationMiddleware, register);
 
 // LOGIN USER
-router.post('/login', loginValidator, validationMiddleware, login);
+router.post('/login', authRateLimiter, loginValidator, validationMiddleware, login);
 
 module.exports = router;

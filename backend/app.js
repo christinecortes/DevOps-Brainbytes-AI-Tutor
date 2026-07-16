@@ -2,20 +2,27 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
+const compression = require('compression');
 
 const authRoutes = require('./routes/auth.route.js');
 const chatRoutes = require('./routes/chat.route.js');
 const userRoutes = require('./routes/user.route.js');
 const dashboardRoutes = require('./routes/dashboard.route.js');
 
-const rateLimiter = require('./middleware/rateLimiter.middleware.js');
+const { rateLimiter } = require('./middleware/rateLimiter.middleware.js');
 const errorMiddleware = require('./middleware/error.middleware.js');
 const { register, httpRequestDuration, httpRequestTotal } = require('./metrics.js');
 
 const app = express();
 
+// Trust the first proxy hop (Railway sits behind a reverse proxy in production).
+// Without this, express-rate-limit keys off the proxy's IP instead of the real
+// client IP, so every user shares one rate-limit bucket.
+app.set('trust proxy', 1);
+
 // MIDDLEWARE
 app.use(cors());
+app.use(compression());
 app.use(express.json());
 
 // METRICS MIDDLEWARE

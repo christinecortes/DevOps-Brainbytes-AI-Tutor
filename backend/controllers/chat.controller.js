@@ -3,6 +3,7 @@ const Session = require('../models/session.model.js');
 const aiService = require('../services/ai.service.js');
 const generateSessionId = require('../utils/generateSessionId.js');
 const buildPagination = require('../utils/pagination.js');
+const { aiResponseDuration, questionsTotal, tutoringSessionsTotal } = require('../metrics.js');
 
 // SEND MESSAGE
 const sendMessage = async (req, res) => {
@@ -43,7 +44,10 @@ const sendMessage = async (req, res) => {
       userId,
     });
 
+    const endAiTimer = aiResponseDuration.startTimer();
     const aiResult = await aiService.generateResponse(text, previousMessages);
+    endAiTimer();
+    questionsTotal.inc();
 
     const subject = aiResult.subject || aiResult.category || 'General';
 
@@ -70,6 +74,7 @@ const sendMessage = async (req, res) => {
         subject,
         lastActivity: new Date(),
       });
+      tutoringSessionsTotal.inc();
     } else {
       existingSession.lastActivity = new Date();
       if (existingSession.subject === 'General' && subject !== 'General') {
