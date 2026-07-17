@@ -48,7 +48,6 @@ export default function Navbar() {
     <nav style={styles.nav}>
       <div style={styles.inner}>
         <Link href="/">
-
           {/* 
 
           original emoji: 🛸
