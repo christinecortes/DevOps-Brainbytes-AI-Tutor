@@ -48,7 +48,14 @@ export default function Navbar() {
     <nav style={styles.nav}>
       <div style={styles.inner}>
         <Link href="/">
-          <a style={styles.brand}>🛸 BrainBytes</a>
+          {/* 
+
+          original emoji: 🛸
+          demo emoji: 🧠
+
+          */}
+
+          <a style={styles.brand}>🧠 BrainBytes</a>
         </Link>
 
         {/* Desktop links (hidden on mobile via .nav-desktop-links CSS class) */}
