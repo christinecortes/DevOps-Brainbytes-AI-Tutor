@@ -55,7 +55,7 @@ export default function Navbar() {
 
           */}
 
-          <a style={styles.brand}>🛸 BrainBytes</a>
+          <a style={styles.brand}>🧠 BrainBytes</a>
         </Link>
 
         {/* Desktop links (hidden on mobile via .nav-desktop-links CSS class) */}
