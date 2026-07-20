@@ -171,6 +171,15 @@
 - **Dependencies:** `deploy`
 - **Condition:** Runs only on failure (`if: failure()`).
 
+#### notify-success
+
+- **Description:** Sends an email confirming the Railway deploy succeeded, so a successful production deploy is visible without checking the Actions tab.
+- **Steps:**
+  1. Write a success summary to the GitHub step summary
+  2. Send an email via Gmail SMTP (`dawidd6/action-send-mail`) containing the deployed commit SHA, the production URL, and a link to the deploy run
+- **Dependencies:** `deploy`
+- **Condition:** Runs only on success (`if: success()`).
+
 ---
 
 ## Environment Variables
@@ -192,6 +201,8 @@
 - **`GROQ_API_KEY`** — Must be added manually to repository secrets. Used by the `e2e` job to authenticate with the Groq API so that AI responses can be tested end-to-end.
 - **`RAILWAY_TOKEN`** — Railway account API token. Must be added to repository secrets. Used by `deploy.yml` to authenticate the Railway CLI when building and deploying.
 - **`RAILWAY_PROJECT_ID`** — Railway project UUID. Must be added to repository secrets. Scopes the Railway CLI command to the correct Railway project.
+- **`DEPLOY_SMTP_USER`** — Gmail address used to send the deploy-success email. Must be added to repository secrets. Used by `notify-success` to authenticate with Gmail SMTP.
+- **`DEPLOY_SMTP_PASSWORD`** — 16-character Gmail App Password for `DEPLOY_SMTP_USER` (requires 2-Step Verification on the sending Google account). Must be added to repository secrets. Used by `notify-success` alongside `DEPLOY_SMTP_USER`.
 
 > **Production secrets (configured in Railway, not GitHub):**
 > The following must be set in each Railway service's environment variable panel — they are not sourced from GitHub secrets at deploy time:
@@ -202,7 +213,7 @@
 
 ## Pipeline Behavior
 
-- **On Push to `main`:** `ci.yml` runs — changes detection, secret scan, lint, security, tests, build (with GHCR push and Trivy scan), E2E, and performance jobs execute for affected services. `ci-complete` reports the final status. If any job fails, `notify` opens a GitHub issue. Once `ci.yml` completes with `success`, `deploy.yml` fires automatically via `workflow_run`, checks out that commit, and runs `railway up` for both services, triggering a fresh Railway build. Railway auto-deploy is disabled — `deploy.yml` is the sole deployment trigger.
+- **On Push to `main`:** `ci.yml` runs — changes detection, secret scan, lint, security, tests, build (with GHCR push and Trivy scan), E2E, and performance jobs execute for affected services. `ci-complete` reports the final status. If any job fails, `notify` opens a GitHub issue. Once `ci.yml` completes with `success`, `deploy.yml` fires automatically via `workflow_run`, checks out that commit, and runs `railway up` for both services, triggering a fresh Railway build. Railway auto-deploy is disabled — `deploy.yml` is the sole deployment trigger. If the deploy fails, `notify-failure` opens a `deploy-failure` issue; if it succeeds, `notify-success` sends a confirmation email.
 - **On Pull Request to `main` or `development`:** The same `ci.yml` job sequence runs for the changed services. No deployment occurs (`deploy.yml` only fires on `main`). The PR cannot be merged until `ci-complete` reports success.
 - **On Manual CI Trigger (`workflow_dispatch` on `ci.yml`):** All path filter flags are forced to `true`, causing every job to run regardless of which files changed. Use this to validate pipeline health without making a code change.
 - **On Manual Deploy Trigger (`workflow_dispatch` on `deploy.yml`):** Runs `railway up` for both services immediately, without waiting for a CI run. Use this for emergency deploys or to test the deploy workflow itself from any branch.
