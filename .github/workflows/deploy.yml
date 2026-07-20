@@ -58,6 +58,37 @@ jobs:
           echo "- Railway build-and-deploy (railway up) triggered for all services from this commit." >> "$GITHUB_STEP_SUMMARY"
 
 
+  notify-success:
+    name: Notify on Deploy Success
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [deploy]
+    if: success()
+
+    steps:
+      - name: Write success notice
+        run: |
+          echo "## :white_check_mark: Deployment Succeeded" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Commit:** \`${{ github.event.workflow_run.head_sha || github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **URL:** https://brainbytes-ai-tutor.up.railway.app" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Email deploy success notice
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          username: ${{ secrets.DEPLOY_SMTP_USER }}
+          password: ${{ secrets.DEPLOY_SMTP_PASSWORD }}
+          subject: "BrainBytes deploy succeeded: ${{ github.event.workflow_run.head_sha || github.sha }}"
+          to: lr.cjcortes@mmdc.mcl.edu.ph
+          from: BrainBytes Deploy Bot
+          body: |
+            Deployment to Railway succeeded.
+
+            Commit: ${{ github.event.workflow_run.head_sha || github.sha }}
+            URL: https://brainbytes-ai-tutor.up.railway.app
+            Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
   notify-failure:
     name: Notify on Deploy Failure
     runs-on: ubuntu-latest
