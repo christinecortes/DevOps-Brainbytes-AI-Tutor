@@ -2,7 +2,7 @@
 
 ## System Diagram
 
-> **Architecure Diagram:** ![Alt text](screenshots/architecture-diagram.png)
+> **Architecure Diagram:** ![Alt text](screenshots/architecture-diagram-v2.png)
 
 ## Components
 
